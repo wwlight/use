@@ -1,5 +1,6 @@
 tap "anomalyco/tap"
 tap "fayazara/tap"
+tap "stablyai/orca"
 tap "voidzero-dev/vite-plus", "https://github.com/voidzero-dev/vite-plus"
 # Resource monitor. C++ version and continuation of bashtop and bpytop
 brew "btop"
@@ -21,6 +22,8 @@ brew "gh"
 brew "git"
 # Small git utilities
 brew "git-extras"
+# Git-compatible distributed version control system
+brew "jj"
 # Common error values for all GnuPG components
 brew "libgpg-error"
 # Polyglot runtime manager (asdf rust clone)
@@ -61,14 +64,19 @@ brew "voidzero-dev/vite-plus/vp"
 cask "android-platform-tools"
 # Another Mihomo GUI
 cask "clash-party"
-# Write, edit, and chat about your code with AI
-cask "cursor"
+# Command-line agent for Cursor
+cask "cursor-cli"
 # Universal database tool and SQL client
 cask "dbeaver-community"
+# Fira Code patched with Nerd Fonts developer icons
 cask "font-fira-code-nerd-font"
+# Fira patched with Nerd Fonts developer icons
 cask "font-fira-mono-nerd-font"
+# Chinese typeface with strokes based on regular-script handwriting
 cask "font-lxgw-wenkai"
+# Five monospaced coding families with matching character widths
 cask "font-monaspace"
+# Icon-only font providing Nerd Fonts symbols for terminal fallback
 cask "font-symbols-only-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
@@ -76,6 +84,8 @@ cask "ghostty"
 cask "google-chrome"
 # AI teammates that work across your apps and tools
 cask "grok-bot"
+# Write, edit, and chat about your code with AI
+cask "grok-build-app"
 # Free and open-source media player
 cask "iina"
 # Open-source screen recorder built with web technology
@@ -88,6 +98,10 @@ cask "loop"
 cask "motrix"
 # Reverse proxy, secure introspectable tunnels to localhost
 cask "ngrok"
+# IDE for orchestrating AI coding agents across terminals and worktrees
+cask "stablyai/orca/orca", trusted: true
+# Tool for uploading images
+cask "picgo"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Native macOS menu bar screenshot and screen recording tool
@@ -100,6 +114,8 @@ cask "switchhosts"
 cask "the-unarchiver"
 # Free messaging and calling application
 cask "wechat"
+# Text input app from WeChat team for Chinese users
+cask "wetype"
 # All-in-one office suite
 cask "wpsoffice"
 uv "serena-agent"

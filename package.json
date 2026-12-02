@@ -23,8 +23,13 @@
     "prepare": "vp hooks enable",
     "test": "node --test"
   },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12"
+    }
+  },
   "engines": {
     "node": ">=18"
-  },
-  "packageManager": "pnpm@10.12.4"
+  }
 }

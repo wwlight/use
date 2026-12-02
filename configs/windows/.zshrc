@@ -12,7 +12,7 @@ path=(
     ${path:#/}
 )
 
-[[ -r $HOME/.zsh/.zshrc.local ]] && source $HOME/.zsh/.zshrc.local
+[[ -r $HOME/.zsh/.zshrc.private ]] && source $HOME/.zsh/.zshrc.private
 [[ -r $HOME/.zsh/.zshrc_core ]] && source $HOME/.zsh/.zshrc_core
 
 # mise — shims only; 'mise activate zsh' fails under MSYS

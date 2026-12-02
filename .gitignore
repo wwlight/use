@@ -1,5 +1,5 @@
 .DS_Store
-configs/common/.zshrc.local
+configs/common/.zshrc.private
 .vscode
 node_modules/
 .tmp-vpr-sync-test/
