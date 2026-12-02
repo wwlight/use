@@ -1,23 +1,20 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { error, note, step, success, warn } from '../core/log.js';
+import { error, note, step, success } from '../core/log.js';
 import { loadManifest } from '../core/manifest.js';
 import { expandPath, homeDir } from '../core/paths.js';
 import { isHelpFlag, stripDashArgs } from '../core/args.js';
 
 /** Manifest pair whose local path is the global skills lock. */
 const LOCK_REPO = 'configs/common/agents/skill-lock.json';
-/** Global install target whose skills directory is ~/.agents/skills. */
-const SKILL_AGENT = 'cline';
 
 export function formatSkillsUsage() {
   return [
     'Usage: vpr skills',
     '',
-    'Install the latest global skills from ~/.agents/.skill-lock.json',
-    'and remove ~/.agents/skills directories that are not in the lock.',
+    'Remove ~/.agents/skills directories that are not in the lock,',
+    'then update global skills with `skills update -g -y`.',
     '',
     'Examples:',
     '  vpr skills',
@@ -51,32 +48,6 @@ export function readSkillLock(lockPath) {
     throw new Error(`Skill lock is missing a skills object: ${lockPath}`);
   if (Object.keys(skills).length === 0) throw new Error(`Skill lock has no skills: ${lockPath}`);
   return skills;
-}
-
-/** Keep lock order. Skills with no source stay in the lock but are not installed. */
-export function partitionSkillLock(skills) {
-  const groups = [];
-  const bySource = new Map();
-  const invalid = [];
-  for (const [name, entry] of Object.entries(skills)) {
-    const source = typeof entry?.source === 'string' ? entry.source.trim() : '';
-    if (!source) {
-      invalid.push(name);
-      continue;
-    }
-    let group = bySource.get(source);
-    if (!group) {
-      group = { source, skills: [] };
-      bySource.set(source, group);
-      groups.push(group);
-    }
-    group.skills.push(name);
-  }
-  return { groups, invalid };
-}
-
-export function skillsAddArgs(source, skillNames, agent = SKILL_AGENT) {
-  return ['add', source, '-g', '-y', '--agent', agent, '--skill', ...skillNames];
 }
 
 /** Quote one cmd.exe argument. `&`, `|`, and `%` stay inside the quotes. */
@@ -136,27 +107,6 @@ function removeSkillDir(skillsDir, name) {
   fs.rmSync(target, { recursive: true, force: true });
 }
 
-function snapshotSkills(skillsDir, names) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-skills-bak-'));
-  const saved = [];
-  for (const name of names) {
-    const src = path.join(skillsDir, name);
-    if (!fs.existsSync(src)) continue;
-    fs.cpSync(src, path.join(root, name), { recursive: true });
-    saved.push(name);
-  }
-  return { root, saved };
-}
-
-function restoreSnapshot(skillsDir, snap) {
-  for (const name of snap.saved) {
-    const dest = path.join(skillsDir, name);
-    fs.rmSync(dest, { recursive: true, force: true });
-    fs.cpSync(path.join(snap.root, name), dest, { recursive: true });
-  }
-  fs.rmSync(snap.root, { recursive: true, force: true });
-}
-
 function spawnCommand(cmd, args) {
   return new Promise((resolve) => {
     const child =
@@ -200,7 +150,7 @@ export async function runSkillsCommand(args = [], options = {}) {
     return 1;
   }
 
-  step('Syncing global skills from the lock...');
+  step('Updating global skills from the lock...');
   const wanted = new Set(Object.keys(skills));
   const removed = listExtraSkillDirs(skillsDir, wanted);
   for (const name of removed) {
@@ -208,34 +158,12 @@ export async function runSkillsCommand(args = [], options = {}) {
     note(`Removed extra skill ${name}`);
   }
 
-  const { groups, invalid } = partitionSkillLock(skills);
-  for (const name of invalid) warn(`Skill ${name} has no source; left in place`);
-
-  const failed = [...invalid];
-  let installed = 0;
-  for (const group of groups) {
-    note(`Installing ${group.skills.join(', ')} from ${group.source}`);
-    const args = [...command.baseArgs, ...skillsAddArgs(group.source, group.skills)];
-    const snap = snapshotSkills(skillsDir, group.skills);
-    let ok = false;
-    try {
-      ok = await run(command.cmd, args);
-    } finally {
-      if (ok) fs.rmSync(snap.root, { recursive: true, force: true });
-      else restoreSnapshot(skillsDir, snap);
-    }
-    if (ok) installed += group.skills.length;
-    else {
-      failed.push(group.source);
-      warn(`Failed to install skills from ${group.source}`);
-    }
-  }
-
+  const ok = await run(command.cmd, [...command.baseArgs, 'update', '-g', '-y']);
   const removedText = removed.length === 0 ? '' : `, removed ${removed.length}`;
-  if (failed.length > 0) {
-    error(`Installed ${installed} skills${removedText}; failed: ${failed.join(', ')}`);
+  if (!ok) {
+    error(`Failed to update global skills${removedText}`);
     return 1;
   }
-  success(`Installed ${installed} skills${removedText}`);
+  success(`Updated global skills${removedText}`);
   return 0;
 }

@@ -5,73 +5,84 @@
       "source": "tt-a1i/archify",
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
+      "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b",
       "skillPath": "archify/SKILL.md",
-      "skillFolderHash": "d5fc699feb186e8be4e2d9e86f850a8ea1b6959e",
+      "skillFolderHash": "17e3b5bf3bbccad96e2baf9c71791b02e8ca1734",
       "installedAt": "2026-07-08T00:18:38.351Z",
-      "updatedAt": "2026-11-02T14:08:12.388Z"
+      "updatedAt": "2026-12-02T08:26:43.854Z"
     },
     "find-skills": {
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "commit": "57217cf86ba38148a57af9e90d14a4c049558330",
       "skillPath": "skills/find-skills/SKILL.md",
       "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
       "installedAt": "2026-07-08T00:19:17.604Z",
-      "updatedAt": "2026-07-20T00:32:09.084Z"
+      "updatedAt": "2026-11-20T17:19:45.341Z"
     },
     "teach": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
       "skillPath": "skills/productivity/teach/SKILL.md",
       "skillFolderHash": "3fd617b610e59acbb99644de1ef37e394ff53cd1",
+      "pluginName": "mattpocock-skills",
       "installedAt": "2026-07-08T00:19:40.734Z",
-      "updatedAt": "2026-10-11T01:10:44.635Z"
+      "updatedAt": "2026-11-20T17:19:50.361Z"
     },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/anthropics/skills.git",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
       "skillPath": "skills/frontend-design/SKILL.md",
       "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
+      "pluginName": "example-skills",
       "installedAt": "2026-07-08T00:20:56.445Z",
-      "updatedAt": "2026-09-23T15:36:48.350Z"
+      "updatedAt": "2026-11-20T17:19:59.934Z"
     },
     "diagram-design": {
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
+      "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
       "skillPath": "skills/diagram-design/SKILL.md",
-      "skillFolderHash": "bcecaf90a9082b1820d32c9416665bec0d9d713e",
+      "skillFolderHash": "45eb5f65eac61c65ca28af4eff26e36f863562df",
       "installedAt": "2026-08-19T16:49:14.426Z",
-      "updatedAt": "2026-11-02T14:08:28.491Z"
+      "updatedAt": "2026-12-02T08:26:45.561Z"
     },
     "grill-me": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
       "skillFolderHash": "3df14e2d3a89459bf300614be9247e3ce74798f8",
+      "pluginName": "mattpocock-skills",
       "installedAt": "2026-09-09T14:06:15.164Z",
-      "updatedAt": "2026-09-23T15:36:43.226Z"
+      "updatedAt": "2026-11-20T17:19:50.359Z"
     },
     "weread-skills": {
       "source": "Tencent/WeChatReading",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Tencent/WeChatReading.git",
+      "commit": "61c337269bdaf078615bdd8919ed2592043c142e",
       "skillPath": "skills/SKILL.md",
-      "skillFolderHash": "f3427b147df128407221e455b3d42f16e2962aad",
+      "skillFolderHash": "b9e2e29c45151282c6d27be477ba5d5fcc6b715e",
       "installedAt": "2026-10-15T14:06:06.153Z",
-      "updatedAt": "2026-10-15T14:06:06.153Z"
+      "updatedAt": "2026-11-20T17:20:23.821Z"
     },
     "huashu-nuwa": {
       "source": "alchaincyf/nuwa-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/alchaincyf/nuwa-skill.git",
+      "commit": "8944932e35597bbcaf52b807e506c3900d0557c1",
       "skillPath": "SKILL.md",
-      "skillFolderHash": "7c7edfeb9d90a28b1f79e7847e1ba27a698cdc24",
+      "skillFolderHash": "8944932e35597bbcaf52b807e506c3900d0557c1",
       "installedAt": "2026-10-29T15:07:39.764Z",
-      "updatedAt": "2026-10-29T15:07:39.764Z"
+      "updatedAt": "2026-12-02T08:26:47.067Z"
     }
   },
   "dismissed": {}

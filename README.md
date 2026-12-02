@@ -111,7 +111,7 @@ vpr sync                          # 交互选择同步方向
 vpr sync backup                   # 备份配置 → 仓库
 vpr sync restore                  # 恢复配置 → 本地
 vpr zsh-plugin                    # 安装/更新 zsh 插件
-vpr skills                        # 按 skill 锁安装全局 skill，并删除锁里没有的目录
+vpr skills                        # 删除锁外的全局 skill，再执行 skills update -g
 vpr git-setup                     # Git 全局配置
 ```
 
