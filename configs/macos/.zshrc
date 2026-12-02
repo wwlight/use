@@ -19,7 +19,7 @@ path=(
     $path
 )
 
-[[ -r $HOME/.zsh/.zshrc.private ]] && source $HOME/.zsh/.zshrc.private
+[[ -r $HOME/.zsh/.zshrc_private ]] && source $HOME/.zsh/.zshrc_private
 [[ -r $HOME/.zsh/.zshrc_core ]] && source $HOME/.zsh/.zshrc_core
 
 fpath+=(
