@@ -75,19 +75,19 @@
         {
             "Name": "main",
             "Source": "https://github.com/ScoopInstaller/Main",
-            "Updated": "2026-11-12T08:43:38+08:00",
-            "Manifests": 1713
+            "Updated": "2026-12-03T12:32:52+08:00",
+            "Manifests": 1732
         },
         {
             "Name": "versions",
             "Source": "https://github.com/ScoopInstaller/Versions",
-            "Updated": "2026-11-12T06:51:38+08:00",
-            "Manifests": 646
+            "Updated": "2026-12-03T13:41:20+08:00",
+            "Manifests": 651
         },
         {
             "Name": "nerd-fonts",
             "Source": "https://github.com/matthewjberger/scoop-nerd-fonts",
-            "Updated": "2026-11-11T04:21:53+08:00",
+            "Updated": "2026-11-27T07:37:52+08:00",
             "Manifests": 367
         }
     ]

@@ -3,25 +3,25 @@
         {
             "Name": "main",
             "Source": "https://github.com/ScoopInstaller/Main",
-            "Updated": "2026-11-12T08:43:38+08:00",
-            "Manifests": 1713
+            "Updated": "2026-12-03T12:32:52+08:00",
+            "Manifests": 1732
         },
         {
             "Name": "extras",
             "Source": "https://github.com/ScoopInstaller/Extras",
-            "Updated": "2026-11-12T08:43:55+08:00",
-            "Manifests": 2467
+            "Updated": "2026-12-03T12:34:07+08:00",
+            "Manifests": 2479
         },
         {
             "Name": "versions",
             "Source": "https://github.com/ScoopInstaller/Versions",
-            "Updated": "2026-11-12T06:51:38+08:00",
-            "Manifests": 646
+            "Updated": "2026-12-03T13:41:20+08:00",
+            "Manifests": 651
         },
         {
             "Name": "nerd-fonts",
             "Source": "https://github.com/matthewjberger/scoop-nerd-fonts",
-            "Updated": "2026-11-11T04:21:53+08:00",
+            "Updated": "2026-11-27T07:37:52+08:00",
             "Manifests": 367
         }
     ],
@@ -49,23 +49,30 @@
         },
         {
             "Name": "clash-party",
-            "Version": "2.0.4",
+            "Version": "2.0.5",
             "Source": "extras",
-            "Updated": "2026-11-10T22:24:36.1565425+08:00",
+            "Updated": "2026-12-03T14:17:12.8342337+08:00",
             "Info": ""
         },
         {
             "Name": "clink",
-            "Version": "1.9.36",
+            "Version": "1.9.37",
             "Source": "main",
-            "Updated": "2026-11-10T22:30:32.3778163+08:00",
+            "Updated": "2026-12-03T14:08:09.8697057+08:00",
             "Info": ""
         },
         {
             "Name": "cursor",
-            "Version": "3.29.15",
+            "Version": "3.32.25",
             "Source": "extras",
-            "Updated": "2026-11-10T22:39:13.0408181+08:00",
+            "Updated": "2026-12-03T14:09:38.1574815+08:00",
+            "Info": ""
+        },
+        {
+            "Name": "cursor-cli",
+            "Version": "2026.12.02-8b70b6c",
+            "Source": "main",
+            "Updated": "2026-12-03T14:25:22.3684736+08:00",
             "Info": ""
         },
         {
@@ -77,9 +84,9 @@
         },
         {
             "Name": "dbeaver",
-            "Version": "26.2.4",
+            "Version": "26.3.0",
             "Source": "extras",
-            "Updated": "2026-11-12T10:32:41.6306756+08:00",
+            "Updated": "2026-12-03T14:10:36.1070987+08:00",
             "Info": ""
         },
         {
@@ -119,9 +126,9 @@
         },
         {
             "Name": "gh",
-            "Version": "2.103.3",
+            "Version": "2.106.0",
             "Source": "main",
-            "Updated": "2026-11-12T10:32:58.6328763+08:00",
+            "Updated": "2026-12-03T14:10:42.3290798+08:00",
             "Info": ""
         },
         {
@@ -133,9 +140,9 @@
         },
         {
             "Name": "googlechrome",
-            "Version": "157.0.8103.79",
+            "Version": "158.0.8127.108",
             "Source": "extras",
-            "Updated": "2026-11-12T10:33:12.765576+08:00",
+            "Updated": "2026-12-03T14:18:01.0683086+08:00",
             "Info": ""
         },
         {
@@ -147,23 +154,23 @@
         },
         {
             "Name": "innounp",
-            "Version": "2.71.3",
+            "Version": "2.72.0",
             "Source": "main",
-            "Updated": "2026-11-12T10:33:14.1063139+08:00",
+            "Updated": "2026-12-03T14:11:29.4093241+08:00",
             "Info": ""
         },
         {
             "Name": "keyviz",
-            "Version": "2.1.1",
+            "Version": "2.1.2",
             "Source": "extras",
-            "Updated": "2026-08-11T23:17:38.5512785+08:00",
+            "Updated": "2026-12-03T14:18:36.1978425+08:00",
             "Info": ""
         },
         {
             "Name": "localsend",
-            "Version": "1.18.2",
+            "Version": "1.19.0",
             "Source": "extras",
-            "Updated": "2026-08-29T12:26:51.7902959+08:00",
+            "Updated": "2026-12-03T14:18:51.0270625+08:00",
             "Info": ""
         },
         {
@@ -182,9 +189,9 @@
         },
         {
             "Name": "mise",
-            "Version": "2026.11.6",
+            "Version": "2026.12.1",
             "Source": "main",
-            "Updated": "2026-11-12T10:33:55.7448879+08:00",
+            "Updated": "2026-12-03T14:19:18.3020305+08:00",
             "Info": ""
         },
         {
@@ -196,37 +203,58 @@
         },
         {
             "Name": "motrix",
-            "Version": "2.4.1",
+            "Version": "2.5.2",
             "Source": "extras",
-            "Updated": "2026-11-12T10:34:38.5345122+08:00",
+            "Updated": "2026-12-03T14:19:43.0070789+08:00",
             "Info": ""
         },
         {
             "Name": "mysql",
-            "Version": "26.10.0",
+            "Version": "26.10.0.1",
             "Source": "main",
-            "Updated": "2026-11-12T10:35:01.1102903+08:00",
+            "Updated": "2026-12-03T14:21:29.9018118+08:00",
             "Info": ""
         },
         {
             "Name": "nginx",
-            "Version": "1.31.8",
+            "Version": "1.31.10",
             "Source": "main",
-            "Updated": "2026-11-12T10:35:12.0197793+08:00",
+            "Updated": "2026-12-03T14:21:38.7104508+08:00",
+            "Info": ""
+        },
+        {
+            "Name": "obsidian",
+            "Version": "1.15.1",
+            "Source": "extras",
+            "Updated": "2026-12-03T16:13:31.0667508+08:00",
             "Info": ""
         },
         {
             "Name": "onefetch",
-            "Version": "3.2.0",
+            "Version": "3.3.0",
             "Source": "extras",
-            "Updated": "2026-11-12T11:07:07.6846774+08:00",
+            "Updated": "2026-12-03T14:21:43.9011988+08:00",
             "Info": ""
         },
         {
             "Name": "opencode2",
-            "Version": "2.2.7",
+            "Version": "2.4.3",
             "Source": "versions",
-            "Updated": "2026-11-12T11:07:19.9459771+08:00",
+            "Updated": "2026-12-03T14:23:58.6213029+08:00",
+            "Info": ""
+        },
+        {
+            "Name": "orca-ide",
+            "Version": "1.4.287",
+            "Source": "extras",
+            "Updated": "2026-12-03T14:27:04.0706946+08:00",
+            "Info": ""
+        },
+        {
+            "Name": "picgo",
+            "Version": "3.0.4",
+            "Source": "extras",
+            "Updated": "2026-12-03T14:59:36.584388+08:00",
             "Info": ""
         },
         {
@@ -259,9 +287,9 @@
         },
         {
             "Name": "uv",
-            "Version": "0.13.7",
+            "Version": "0.13.12",
             "Source": "main",
-            "Updated": "2026-11-12T11:18:54.0402901+08:00",
+            "Updated": "2026-12-03T14:21:56.4753378+08:00",
             "Info": ""
         },
         {
@@ -273,9 +301,9 @@
         },
         {
             "Name": "wechat",
-            "Version": "4.2.0.52",
+            "Version": "4.2.1.11",
             "Source": "extras",
-            "Updated": "2026-11-12T11:23:18.9585556+08:00",
+            "Updated": "2026-12-03T14:23:02.486043+08:00",
             "Info": ""
         },
         {
