@@ -1,4 +1,4 @@
 {
   "singleQuote": true,
-  "ignorePatterns": ["configs/**"]
+  "ignorePatterns": ["configs/**", "README.md"]
 }
