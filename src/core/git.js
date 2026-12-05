@@ -86,6 +86,7 @@ export function runGitAsync(cwd, args, timeoutMs = GIT_HARD_CAP_MS) {
     });
     let stdout = '';
     let stderr = '';
+    let timedOut = false;
     child.stdout?.on('data', (d) => {
       stdout += d.toString();
     });
@@ -93,12 +94,16 @@ export function runGitAsync(cwd, args, timeoutMs = GIT_HARD_CAP_MS) {
       stderr += d.toString();
     });
     const timer = setTimeout(() => {
+      timedOut = true;
       child.kill();
-      resolve({ ok: false, message: 'timed out', stdout: '' });
     }, timeoutMs);
     child.on('close', (code) => {
       clearTimeout(timer);
-      resolve({ ok: code === 0, message: lastStderrLine(stderr), stdout });
+      resolve(
+        timedOut
+          ? { ok: false, message: 'timed out', stdout: '' }
+          : { ok: code === 0, message: lastStderrLine(stderr), stdout },
+      );
     });
     child.on('error', (err) => {
       clearTimeout(timer);
@@ -119,8 +124,9 @@ function repoHostLabel(url) {
 
 /**
  * Clone into targetDir trying accel mirrors then official, each behind its own
- * spinner. The dir is removed before every attempt: a killed/partial clone must
- * never poison the next candidate (git refuses non-empty destinations).
+ * spinner. The dir is removed before every attempt and again if all of them
+ * fail, so a partial clone is not left behind (git refuses non-empty
+ * destinations, and init treats an existing folder as already installed).
  */
 async function cloneGitRepoWithFallback(repo, targetDir, failPrefix) {
   // spawn() reports ENOENT as "failed to start git" when cwd is missing.
@@ -134,6 +140,7 @@ async function cloneGitRepoWithFallback(repo, targetDir, failPrefix) {
     if (result.ok) return;
     lastMessage = result.message;
   }
+  fs.rmSync(targetDir, { recursive: true, force: true });
   throw new Error(`${failPrefix}${lastMessage ? ` (${lastMessage})` : ''}`);
 }
 export function isGitRepo(dir) {
