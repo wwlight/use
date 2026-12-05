@@ -94,7 +94,10 @@
   // 写入后按项目已有格式化器格式化；启用 LSP 诊断
   "formatter": true,
   "lsp": true,
-  "plugins": ["rtk"],
+  "plugins": [
+    "rtk",
+    "@dietrichgebert/ponytail"
+  ],
   // 权限控制。同一键内靠后的规则优先。
   "permission": {
     "edit": {

@@ -20,6 +20,20 @@ function assertContiguousPrefix(displays, prefix) {
   );
 }
 
+test('lite profile drops items marked lite:false', () => {
+  clearManifestCache();
+  const lite = readSyncItems('macos', '2', 'lite');
+  const full = readSyncItems('macos', '2', 'full');
+  assert.equal(
+    lite.some((entry) => entry.repo === 'configs/common/opencode'),
+    false,
+  );
+  assert.equal(
+    full.some((entry) => entry.repo === 'configs/common/opencode'),
+    true,
+  );
+});
+
 test('unchecked items stay in the menu and drop out of the default sync', () => {
   clearManifestCache();
   const menu = readSyncItems('macos', '2');

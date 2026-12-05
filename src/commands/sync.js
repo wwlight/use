@@ -1,6 +1,3 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { canceled, error, step, warn } from '../core/log.js';
 import { markCliInteractive } from '../core/platform.js';
 import { isHelpFlag, stripDashArgs } from '../core/args.js';
@@ -13,7 +10,7 @@ import {
   promptSyncDirectionMenu,
 } from '../sync/direction.js';
 import { runConfigSync } from '../sync/engine.js';
-import { cleanupSyncTempFile, readSyncPairLines } from '../sync/pairs.js';
+import { readSyncItems } from '../sync/pairs.js';
 import { runSyncSelectPrompt } from '../sync/select.js';
 import { staleBrewRuntimeFiles } from '../pm/brew/mirror.js';
 import { staleScoopRuntimeFiles } from '../pm/scoop/deploy.js';
@@ -76,27 +73,21 @@ export async function runSyncCommand(platform, args) {
     return 0;
   }
   const direction = await promptSyncDirection(args);
-  const pairLines = readSyncPairLines(platform, direction);
-  let tempFile = null;
-  let itemCount = pairLines.length;
-  if (process.stdin.isTTY && pairLines.length > 0) {
-    const filteredFile = path.join(os.tmpdir(), `sync-filtered-${process.pid}.txt`);
+  const catalog = readSyncItems(platform, direction);
+  let items = catalog.filter((item) => item.defaultSelected);
+  if (process.stdin.isTTY && catalog.length > 0) {
     try {
-      const count = await runSyncSelectPrompt({
+      const lines = await runSyncSelectPrompt({
         direction,
-        rawLines: pairLines,
-        outPath: filteredFile,
+        rawLines: catalog.map((item) => item.rawLine),
       });
-      if (count === 0) {
-        cleanupSyncTempFile(filteredFile);
+      if (lines.length === 0) {
         error('No configuration items to sync');
         return 1;
       }
-      tempFile = filteredFile;
-      itemCount = count;
-      process.env.SYNC_FILTERED_PAIRS = filteredFile;
+      const picked = new Set(lines);
+      items = catalog.filter((item) => picked.has(item.rawLine));
     } catch (err) {
-      cleanupSyncTempFile(filteredFile);
       if (err?.code === 'CANCELLED') {
         if (!err.printed) canceled();
         return 130;
@@ -107,19 +98,15 @@ export async function runSyncCommand(platform, args) {
   }
   const message =
     direction === '1'
-      ? `Backing up ${itemCount} files to the repository...`
-      : `Restoring ${itemCount} files locally...`;
+      ? `Backing up ${items.length} files to the repository...`
+      : `Restoring ${items.length} files locally...`;
   step(message);
   try {
-    await runConfigSync({ platform, direction, fromDispatch: true });
+    await runConfigSync({ platform, direction, fromDispatch: true, items });
     warnStaleRuntime(platform);
     return 0;
   } catch (err) {
     error(err.message);
     return 1;
-  } finally {
-    delete process.env.SYNC_FILTERED_PAIRS;
-    cleanupSyncTempFile(tempFile);
-    if (tempFile && fs.existsSync(tempFile)) cleanupSyncTempFile(tempFile);
   }
 }

@@ -264,7 +264,7 @@ export async function runSyncSelectPrompt({ direction, rawLines, outPath }) {
   const items = parseItems(rawLines);
   if (items.length === 0) {
     writeResult(rawLines, outPath);
-    return 0;
+    return rawLines;
   }
   const term = openTerminal({ allowWindowsConsole: true });
   if (!term) {
@@ -274,7 +274,7 @@ export async function runSyncSelectPrompt({ direction, rawLines, outPath }) {
       );
     }
     writeResult(rawLines, outPath);
-    return rawLines.length;
+    return rawLines;
   }
   const title =
     direction === '1'
@@ -292,17 +292,15 @@ export async function runSyncSelectPrompt({ direction, rawLines, outPath }) {
       input: term.input,
       output: term.output,
     });
-    writeResult(
-      picked.map((c) => c.line),
-      outPath,
-    );
-    return picked.length;
+    const lines = picked.map((c) => c.line);
+    writeResult(lines, outPath);
+    return lines;
   } catch (err) {
     if (process.env.SYNC_INTERACTIVE === '1') {
       throw err;
     }
     writeResult(rawLines, outPath);
-    return rawLines.length;
+    return rawLines;
   } finally {
     term.close();
   }

@@ -10,7 +10,7 @@ import {
   projectRoot,
 } from '../core/paths.js';
 import { backupDirectory, backupFile, copyFileDataOnly, syncDirectory } from '../core/copy.js';
-import { cleanupSyncTempFile, parsePairLine, readSyncItems } from './pairs.js';
+import { readSyncItems } from './pairs.js';
 function expandItemLocal(local, platform) {
   if (platform === 'windows') {
     const vars = pathVarsForWindows();
@@ -24,27 +24,11 @@ function expandItemLocal(local, platform) {
   }
   return expandPath(local, { home: homeDir() });
 }
-function loadItemsFromEnvOrManifest(platform, direction) {
-  const filtered = process.env.SYNC_FILTERED_PAIRS;
-  if (filtered && filtered.length > 0 && fs.existsSync(filtered)) {
-    const lines = fs.readFileSync(filtered, 'utf8').split(/\r?\n/).filter(Boolean);
-    cleanupSyncTempFile(filtered);
-    delete process.env.SYNC_FILTERED_PAIRS;
-    const catalog = readSyncItems(platform, direction);
-    return lines.map((line) => {
-      const parsed = parsePairLine(line);
-      const match = catalog.find(
-        (item) => item.local === parsed.local && item.repo === parsed.repo,
-      );
-      if (!match) return parsed;
-      return { ...parsed, directory: match.directory, exclude: match.exclude };
-    });
-  }
-  // No menu: keep the default checks. An explicit selection still includes unchecked rows.
-  return readSyncItems(platform, direction, undefined, { defaultsOnly: true });
-}
 export async function runConfigSync(opts) {
-  const items = opts.items ?? loadItemsFromEnvOrManifest(opts.platform, opts.direction);
+  // No menu: keep the default checks. Callers that showed a menu pass `items`.
+  const items =
+    opts.items ??
+    readSyncItems(opts.platform, opts.direction, opts.profile, { defaultsOnly: true });
   if (items.length === 0) {
     throw new Error('No configuration items to sync');
   }
