@@ -192,6 +192,20 @@ test('zsh-plugin path: wrong remote reinstalls to expected repo', async () => {
   }
 });
 
+test('init path: failed clone leaves no directory', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-git-fail-init-'));
+  try {
+    const plugin = path.join(root, 'plugin');
+    await assert.rejects(
+      () => syncGitRepoPlugin('file:///no/such/repo.git', plugin, 'demo', false),
+      /Failed to install plugin/,
+    );
+    assert.equal(fs.existsSync(plugin), false);
+  } finally {
+    cleanupTemp(root);
+  }
+});
+
 test('failed reinstall keeps original non-git directory', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-git-keep-'));
   try {
