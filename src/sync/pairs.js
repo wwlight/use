@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import { expandPath, formatLocalDisplay, formatRepoDisplay, homeDir } from '../core/paths.js';
 import { pathVarsForWindows, syncScopes, loadManifest } from '../core/manifest.js';
 export { formatLocalDisplay, formatRepoDisplay };
@@ -7,17 +6,6 @@ export function toPairLine(item) {
   const encoding = item.encoding ?? '';
   const defaultSelected = item.defaultSelected === false ? '0' : '1';
   return `${item.local}\t${item.repo}\t${backup}\t${encoding}\t${defaultSelected}`;
-}
-export function parsePairLine(line) {
-  const [local, repo, backup, encoding = '', defaultSelected = '1'] = line.split('\t');
-  return {
-    local,
-    repo,
-    backup: backup === '1',
-    encoding,
-    defaultSelected: defaultSelected !== '0',
-    rawLine: line,
-  };
 }
 function normalizeLocalForPair(local, platform) {
   if (
@@ -67,7 +55,7 @@ function compareSyncItems(a, b, home = homeDir()) {
   return a.repo < b.repo ? -1 : a.repo > b.repo ? 1 : 0;
 }
 export function readSyncItems(platform, direction, profile, options = {}) {
-  const liteOnly = profile === 'lite' || process.env.SYNC_PROFILE === 'lite';
+  const liteOnly = profile === 'lite';
   const scopes = syncScopes(platform);
   const items = [];
   scopes.forEach((scope, scopeIndex) => {
@@ -107,12 +95,4 @@ export function readSyncItems(platform, direction, profile, options = {}) {
 }
 export function readSyncPairLines(platform, direction, profile) {
   return readSyncItems(platform, direction, profile).map((item) => item.rawLine);
-}
-export function cleanupSyncTempFile(filePath) {
-  if (!filePath) return;
-  try {
-    fs.unlinkSync(filePath);
-  } catch {
-    // already consumed
-  }
 }
