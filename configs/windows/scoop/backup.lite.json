@@ -44,9 +44,9 @@
         },
         {
             "Name": "starship",
-            "Version": "1.27.0",
+            "Version": "1.28.0",
             "Source": "main",
-            "Updated": "2026-11-12T11:12:07.84065+08:00",
+            "Updated": "2026-12-09T12:37:23.0314091+08:00",
             "Info": ""
         },
         {
@@ -65,9 +65,9 @@
         },
         {
             "Name": "zoxide",
-            "Version": "0.10.0",
+            "Version": "0.11.0",
             "Source": "main",
-            "Updated": "2026-07-12T20:29:13.1757175+08:00",
+            "Updated": "2026-12-09T12:38:16.2844248+08:00",
             "Info": ""
         }
     ],
@@ -75,13 +75,13 @@
         {
             "Name": "main",
             "Source": "https://github.com/ScoopInstaller/Main",
-            "Updated": "2026-12-03T12:32:52+08:00",
-            "Manifests": 1732
+            "Updated": "2026-12-09T12:30:34+08:00",
+            "Manifests": 1742
         },
         {
             "Name": "versions",
             "Source": "https://github.com/ScoopInstaller/Versions",
-            "Updated": "2026-12-03T13:41:20+08:00",
+            "Updated": "2026-12-09T10:02:18+08:00",
             "Manifests": 651
         },
         {

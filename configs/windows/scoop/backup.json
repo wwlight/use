@@ -3,19 +3,19 @@
         {
             "Name": "main",
             "Source": "https://github.com/ScoopInstaller/Main",
-            "Updated": "2026-12-03T12:32:52+08:00",
-            "Manifests": 1732
+            "Updated": "2026-12-09T12:30:34+08:00",
+            "Manifests": 1742
         },
         {
             "Name": "extras",
             "Source": "https://github.com/ScoopInstaller/Extras",
-            "Updated": "2026-12-03T12:34:07+08:00",
-            "Manifests": 2479
+            "Updated": "2026-12-09T12:30:20+08:00",
+            "Manifests": 2482
         },
         {
             "Name": "versions",
             "Source": "https://github.com/ScoopInstaller/Versions",
-            "Updated": "2026-12-03T13:41:20+08:00",
+            "Updated": "2026-12-09T10:02:18+08:00",
             "Manifests": 651
         },
         {
@@ -23,6 +23,12 @@
             "Source": "https://github.com/matthewjberger/scoop-nerd-fonts",
             "Updated": "2026-11-27T07:37:52+08:00",
             "Manifests": 367
+        },
+        {
+            "Name": "tools3000",
+            "Source": "https://github.com/yuan278501381/Tools3000",
+            "Updated": "2026-12-09T11:29:29+08:00",
+            "Manifests": 1
         }
     ],
     "apps": [
@@ -63,16 +69,16 @@
         },
         {
             "Name": "cursor",
-            "Version": "3.32.25",
+            "Version": "3.33.38",
             "Source": "extras",
-            "Updated": "2026-12-03T14:09:38.1574815+08:00",
+            "Updated": "2026-12-09T12:34:26.3059382+08:00",
             "Info": ""
         },
         {
             "Name": "cursor-cli",
-            "Version": "2026.12.02-8b70b6c",
+            "Version": "2026.12.04-3564be9",
             "Source": "main",
-            "Updated": "2026-12-03T14:25:22.3684736+08:00",
+            "Updated": "2026-12-09T12:34:43.601341+08:00",
             "Info": ""
         },
         {
@@ -111,13 +117,6 @@
             "Info": ""
         },
         {
-            "Name": "fscapture",
-            "Version": "11.3",
-            "Source": "extras",
-            "Updated": "2026-08-05T00:48:27.0276818+08:00",
-            "Info": ""
-        },
-        {
             "Name": "fzf",
             "Version": "0.75.0",
             "Source": "main",
@@ -126,9 +125,9 @@
         },
         {
             "Name": "gh",
-            "Version": "2.106.0",
+            "Version": "2.106.1",
             "Source": "main",
-            "Updated": "2026-12-03T14:10:42.3290798+08:00",
+            "Updated": "2026-12-09T12:34:55.1363761+08:00",
             "Info": ""
         },
         {
@@ -140,9 +139,9 @@
         },
         {
             "Name": "googlechrome",
-            "Version": "158.0.8127.108",
+            "Version": "159.0.8154.59",
             "Source": "extras",
-            "Updated": "2026-12-03T14:18:01.0683086+08:00",
+            "Updated": "2026-12-09T12:35:24.3552281+08:00",
             "Info": ""
         },
         {
@@ -157,13 +156,6 @@
             "Version": "2.72.0",
             "Source": "main",
             "Updated": "2026-12-03T14:11:29.4093241+08:00",
-            "Info": ""
-        },
-        {
-            "Name": "keyviz",
-            "Version": "2.1.2",
-            "Source": "extras",
-            "Updated": "2026-12-03T14:18:36.1978425+08:00",
             "Info": ""
         },
         {
@@ -189,9 +181,9 @@
         },
         {
             "Name": "mise",
-            "Version": "2026.12.1",
+            "Version": "2026.12.5",
             "Source": "main",
-            "Updated": "2026-12-03T14:19:18.3020305+08:00",
+            "Updated": "2026-12-09T12:35:42.549107+08:00",
             "Info": ""
         },
         {
@@ -238,37 +230,30 @@
         },
         {
             "Name": "opencode2",
-            "Version": "2.4.3",
+            "Version": "2.4.6",
             "Source": "versions",
-            "Updated": "2026-12-03T14:23:58.6213029+08:00",
+            "Updated": "2026-12-09T12:35:54.1149358+08:00",
             "Info": ""
         },
         {
             "Name": "orca-ide",
-            "Version": "1.4.287",
+            "Version": "1.4.300",
             "Source": "extras",
-            "Updated": "2026-12-03T14:27:04.0706946+08:00",
+            "Updated": "2026-12-09T12:36:45.0288219+08:00",
             "Info": ""
         },
         {
             "Name": "picgo",
-            "Version": "3.0.4",
+            "Version": "3.0.5",
             "Source": "extras",
-            "Updated": "2026-12-03T14:59:36.584388+08:00",
-            "Info": ""
-        },
-        {
-            "Name": "potplayer",
-            "Version": "261021-1.7.23159.0",
-            "Source": "extras",
-            "Updated": "2026-11-12T11:07:29.1349253+08:00",
+            "Updated": "2026-12-09T12:37:17.0019608+08:00",
             "Info": ""
         },
         {
             "Name": "starship",
-            "Version": "1.27.0",
+            "Version": "1.28.0",
             "Source": "main",
-            "Updated": "2026-11-12T11:12:07.84065+08:00",
+            "Updated": "2026-12-09T12:37:23.0314091+08:00",
             "Info": ""
         },
         {
@@ -286,10 +271,17 @@
             "Info": ""
         },
         {
+            "Name": "tools3000",
+            "Version": "1.6.41",
+            "Source": "tools3000",
+            "Updated": "2026-12-09T13:06:50.0646917+08:00",
+            "Info": ""
+        },
+        {
             "Name": "uv",
-            "Version": "0.13.12",
+            "Version": "0.13.13",
             "Source": "main",
-            "Updated": "2026-12-03T14:21:56.4753378+08:00",
+            "Updated": "2026-12-09T12:37:33.3894751+08:00",
             "Info": ""
         },
         {
@@ -301,9 +293,9 @@
         },
         {
             "Name": "wechat",
-            "Version": "4.2.1.11",
+            "Version": "4.2.1.52",
             "Source": "extras",
-            "Updated": "2026-12-03T14:23:02.486043+08:00",
+            "Updated": "2026-12-09T12:38:11.8833181+08:00",
             "Info": ""
         },
         {
@@ -322,9 +314,9 @@
         },
         {
             "Name": "zoxide",
-            "Version": "0.10.0",
+            "Version": "0.11.0",
             "Source": "main",
-            "Updated": "2026-07-12T20:29:13.1757175+08:00",
+            "Updated": "2026-12-09T12:38:16.2844248+08:00",
             "Info": ""
         }
     ]
