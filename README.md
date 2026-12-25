@@ -333,7 +333,6 @@ configs/common/
 │   └── skill-lock.json           # ~/.agents 全局 skill 锁
 ├── cursor/                       # Cursor 本机配置，同步清单里不默认勾选
 │   ├── rules/                    # ~/.cursor/rules
-│   ├── hooks.json                # ~/.cursor/hooks.json
 │   └── mcp.json                  # ~/.cursor/mcp.json
 └── starship.toml                 # starship 配置
 ```

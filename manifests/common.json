@@ -70,13 +70,6 @@
         "exclude": [".DS_Store"]
       },
       {
-        "local": "~/.cursor/hooks.json",
-        "repo": "configs/common/cursor/hooks.json",
-        "backup": true,
-        "lite": false,
-        "defaultSelected": false
-      },
-      {
         "local": "~/.cursor/mcp.json",
         "repo": "configs/common/cursor/mcp.json",
         "backup": true,
