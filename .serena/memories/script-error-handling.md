@@ -1,64 +1,59 @@
-# 脚本错误处理：既有设计 vs 本轮修改（review 必读）
+# 错误处理约定
 
-## Review 方法（强制）
+改退出策略或做 review 时，先确认调用约定：是否在 `irm | iex` 下、是否由 `-File` 执行、原生命令是否只反映在退出码里。再改实现。
 
-后续改脚本或做 code review 时：
+## Review
 
-1. **先还原「为什么旧代码这么写」**（管道/`$()`/`irm|iex`/软失败），再评新方案。
-2. **禁止以「对齐 error()/exit」为唯一理由**做替换；对齐必须同时对齐调用约定（是否在 `$()`、是否 iex、是否可 catch）。
-3. 改退出策略后，用手推演：失败时用户看到什么、进程/会话是否还在、父脚本会否假成功。
+1. 先还原现有写法的原因：管道、`$()`、`irm | iex`、软失败。
+2. 对齐 `error()` / `exit` 时，同时对齐调用约定。
+3. 改完后核对：失败时用户看到什么、当前会话是否还在、父流程会否报成功。
 
-## 本轮已改文件与设计取舍
+## 当前实现
 
-### `install.ps1`（引导脚本）
+### `install.ps1`
 
-| 阶段     | 行为                                                                                                           | 问题                                                         |
-| -------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 更早     | `throw "[ERROR] ..."`                                                                                          | `irm\|iex` 甩 Exception 堆栈                                 |
-| 中间     | `exit 1`                                                                                                       | 关掉整个 PowerShell 会话（与 `curl\|bash` 的 exit 语义不同） |
-| **当前** | 打印后 `throw 'USE_FATAL'` + 顶层 catch → `Complete-UseFatal`：有 `$PSCommandPath` 则 `exit 1`，否则仅结束脚本 | 干净提示且不杀 iex 会话                                      |
+`irm | iex` 在当前 PowerShell 会话中执行。
 
-另：检查 `scoop-install`/`init` 的 `$LASTEXITCODE`，避免假报「安装完成」。
+- `Write-ErrorAndExit` 打印后 `throw 'USE_FATAL'`。
+- 顶层 catch 进入 `Complete-UseFatal`：存在 `$PSCommandPath` 时 `exit 1`，否则只结束脚本并保留退出码。
+- 用户取消走 `USE_CANCELED`，同样区分 `-File` 与 iex。
+- `Invoke-UseCli` 检查 `$LASTEXITCODE`；`130` 视为取消，非 0 视为失败。
 
-**勿再改回**裸 `throw` 或引导路径无条件 `exit 1`。
+保持上述分支。引导路径在 iex 下结束脚本并保持当前会话。
 
-### `scripts/lib/utils.ps1`
+### `runtime/scoop/bootstrap/utils.ps1`
 
-- **`Write-ErrorAndExit`**：保持 `exit 1`（给 `-File` 子脚本用），与 `install.ps1` 故意分叉。
-- **`Test-InteractivePrompt`**：stdin 重定向时探测 `CONIN$`，对齐 bash `/dev/tty`；勿再只靠 `IsInputRedirected`（会让管道安装无法交互选 lite/full）。
-- **`Copy-FileDataOnly`**：仍用 `throw`（供 `Backup-File` 软失败 catch）。硬路径：`Move-Item`/`Copy-Item -ErrorAction Stop` + 目标存在校验。`Invoke-ManifestSync` catch → `Write-ErrorAndExit`。
-- **勿**把库内 `throw` 改成 `Write-ErrorAndExit`（会破坏 Backup 软失败）。
+`Write-ErrorAndExit` 使用 `exit 1`。这些脚本由 `vpr pm` 以 `-File` 调用，与 `install.ps1` 的 iex 约定分开。
 
-### `scripts/lib/utils.sh`
+Scoop 安装失败、安装后仍找不到 `scoop` 时，走硬失败。见 `runtime/scoop/bootstrap/entry.ps1`。
 
-- **`prompt_sync_direction`**：保持 `safe_echo ... >&2` + `return 1`；调用方 `direction=$(...) || exit 1`。
-- **曾误改为 `error()`**：在 `$()` 里 `exit` 只杀子 shell；若再删掉 `|| exit 1` 会静默空 direction。已回滚，并加注释「不可用 error()」。
-- **`safe_echo`**：`printf '%s\n'` + 日志 stderr / 数据 stdout——不要删、不要在 `$()` 数据路径打日志到 stdout。
+### `src/core/copy.js` 与 `src/sync/engine.js`
 
-### `scripts/windows/scoop-install.ps1`
+- `copyFileDataOnly` 在源缺失或复制失败时抛错。
+- restore 覆盖前的单文件 backup 失败时 warn 并继续。
+- 同步复制失败按硬失败处理。
 
-- 旧：`$ErrorActionPreference=Stop` 无 catch → 堆栈；装完无 scoop/git 只 Warn → 配合 install 假成功。
-- 新：try/catch → `Write-ErrorAndExit`；无 scoop / git 失败硬退出。
+### `src/lib/tty-term.js`
 
-### `scripts/windows/clink-install.ps1`
+交互探测走 controlling TTY：Unix 用 `/dev/tty`，Windows 在允许时用 `CONIN$` / `CONOUT$`。Cursor / VS Code ConPTY 下不走 `CONIN$`。管道安装时 stdin 可能不是 TTY，菜单仍可通过上述设备打开。
 
-- 旧：`try { git clone } catch`——原生 git 不 throw，catch 死代码，失败仍「下载完成」。
-- 新：查 `$LASTEXITCODE`（对齐 `zsh-plugins-install.ps1`）；autorun 失败不再误报已启用。
+### `src/sync/direction.js` 与 `src/commands/sync.js`
 
-### `scripts/windows/git-extras-install.ps1`
+方向选择在 Node 菜单中完成。无 TTY 时要求传入 `backup` / `restore`。取消退出码为 `130`。
 
-- 拆开校验 `rev-list` / `describe`，避免嵌套命令失败时错误信息含糊。
+### `src/core/git.js` 与 `src/commands/windows-extras.js`
 
-## 有意未改（软失败 / 既有契约）
+- `git clone` / `fetch` 通过 `runGitAsync` 看结果，失败抛错。
+- `vpr clink`：Scoop 安装失败硬失败；注册脚本或启用 autorun 失败时 warn。
+- `vpr git-extras`：安装命令失败时 warn；最后用 `git extras --help` 校验，失败则抛错。
 
-- `Backup-File` / mkdir：失败 Warn 继续。
-- `github-hosts`：更新失败 Warn。
-- `config-sync*.ps1` / zsh-plugins 末尾 `$global:LASTEXITCODE = 0`：成功路径清码；软失败仍 0 是当前契约，改前先定产品语义。
-- bash `run_config_sync` 对 `prompt_sync_direction` 用 `|| exit 1`（不是 `|| error`），避免与函数内已打印的 `[ERROR]` 叠字；函数内也不改用 `error()`。
+### `src/core/log.js`
 
-## 常见错误补丁（review 时拒掉）
+进度与结果写到 stderr。`handleFatalError` 默认只打印消息；`USE_DEBUG=1` 时打印堆栈。
 
-1. 「统一成 error()/Write-ErrorAndExit」而不看是否在 `$()` / iex。
-2. 「去掉 try/catch，反正有 exit」——破坏软失败或 iex 会话。
-3. 「用 try/catch 包 git clone」——原生命令要查 `$LASTEXITCODE`。
-4. 为对齐 macOS `set -e` 而在 PS 引导脚本里无脑 `exit`。
+## Review 时拒绝的改法
+
+1. 统一成同一种 `error()` / `Write-ErrorAndExit`，但不核对 iex 与 `-File`。
+2. 去掉 `install.ps1` 的 throw/catch，改为无条件 `exit`。
+3. 用 try/catch 包裹原生命令，却不检查退出码。
+4. 为对齐 Unix `set -e`，在 iex 引导脚本里直接 `exit`。

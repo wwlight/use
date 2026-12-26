@@ -1,89 +1,100 @@
 {
-  "version": 3,
+  "dismissed": {},
   "skills": {
     "archify": {
+      "commit": "61a8366a3cb50b2c6c69a0b9570adce324bcce15",
+      "installedAt": "2026-07-08T00:18:38.351Z",
+      "skillFolderHash": "d30c4c1501229edfcdd598c1d9f96044c2c4e65e",
+      "skillPath": "archify/SKILL.md",
       "source": "tt-a1i/archify",
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
-      "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b",
-      "skillPath": "archify/SKILL.md",
-      "skillFolderHash": "17e3b5bf3bbccad96e2baf9c71791b02e8ca1734",
-      "installedAt": "2026-07-08T00:18:38.351Z",
-      "updatedAt": "2026-12-02T08:26:43.854Z"
-    },
-    "find-skills": {
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "commit": "57217cf86ba38148a57af9e90d14a4c049558330",
-      "skillPath": "skills/find-skills/SKILL.md",
-      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
-      "installedAt": "2026-07-08T00:19:17.604Z",
-      "updatedAt": "2026-11-20T17:19:45.341Z"
-    },
-    "teach": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
-      "skillPath": "skills/productivity/teach/SKILL.md",
-      "skillFolderHash": "3fd617b610e59acbb99644de1ef37e394ff53cd1",
-      "pluginName": "mattpocock-skills",
-      "installedAt": "2026-07-08T00:19:40.734Z",
-      "updatedAt": "2026-11-20T17:19:50.361Z"
-    },
-    "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/anthropics/skills.git",
-      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-      "skillPath": "skills/frontend-design/SKILL.md",
-      "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
-      "pluginName": "example-skills",
-      "installedAt": "2026-07-08T00:20:56.445Z",
-      "updatedAt": "2026-11-20T17:19:59.934Z"
+      "updatedAt": "2026-12-26T04:54:40.035Z"
     },
     "diagram-design": {
+      "commit": "aadb0331b392a43329d6bae45f5976e22a519a24",
+      "installedAt": "2026-08-19T16:49:14.426Z",
+      "skillFolderHash": "b32b57aa678c3a2b081fc47b78582cf8e7211333",
+      "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
-      "skillPath": "skills/diagram-design/SKILL.md",
-      "skillFolderHash": "45eb5f65eac61c65ca28af4eff26e36f863562df",
-      "installedAt": "2026-08-19T16:49:14.426Z",
-      "updatedAt": "2026-12-02T08:26:45.561Z"
+      "updatedAt": "2026-12-26T04:54:50.927Z"
+    },
+    "find-skills": {
+      "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+      "installedAt": "2026-07-08T00:19:17.604Z",
+      "skillFolderHash": "6cb366873ddff7901347c9518a34e9c0a828eaa0",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "updatedAt": "2026-12-26T04:54:52.467Z"
+    },
+    "frontend-design": {
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "installedAt": "2026-07-08T00:20:56.445Z",
+      "pluginName": "example-skills",
+      "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "updatedAt": "2026-11-20T17:19:59.934Z"
     },
     "grill-me": {
+      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "installedAt": "2026-09-09T14:06:15.164Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "3df14e2d3a89459bf300614be9247e3ce74798f8",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
-      "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "skillFolderHash": "3df14e2d3a89459bf300614be9247e3ce74798f8",
-      "pluginName": "mattpocock-skills",
-      "installedAt": "2026-09-09T14:06:15.164Z",
       "updatedAt": "2026-11-20T17:19:50.359Z"
     },
-    "weread-skills": {
-      "source": "Tencent/WeChatReading",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Tencent/WeChatReading.git",
-      "commit": "61c337269bdaf078615bdd8919ed2592043c142e",
-      "skillPath": "skills/SKILL.md",
-      "skillFolderHash": "b9e2e29c45151282c6d27be477ba5d5fcc6b715e",
-      "installedAt": "2026-10-15T14:06:06.153Z",
-      "updatedAt": "2026-11-20T17:20:23.821Z"
-    },
     "huashu-nuwa": {
+      "commit": "27dbc7188ce32847eb944c5e2971a63f996b7614",
+      "installedAt": "2026-10-29T15:07:39.764Z",
+      "skillFolderHash": "27dbc7188ce32847eb944c5e2971a63f996b7614",
+      "skillPath": "SKILL.md",
       "source": "alchaincyf/nuwa-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/alchaincyf/nuwa-skill.git",
-      "commit": "8944932e35597bbcaf52b807e506c3900d0557c1",
-      "skillPath": "SKILL.md",
-      "skillFolderHash": "8944932e35597bbcaf52b807e506c3900d0557c1",
-      "installedAt": "2026-10-29T15:07:39.764Z",
-      "updatedAt": "2026-12-02T08:26:47.067Z"
+      "updatedAt": "2026-12-26T04:54:56.006Z"
+    },
+    "teach": {
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "installedAt": "2026-07-08T00:19:40.734Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "7ae07617979cbb2ad1a90bc4668c2f4f60538e30",
+      "skillPath": "skills/productivity/teach/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-26T04:54:53.621Z"
+    },
+    "weread-skills": {
+      "commit": "0db7d475d3fa959fa630d47b7df3fbc0c92ee3c9",
+      "installedAt": "2026-10-15T14:06:06.153Z",
+      "skillFolderHash": "459371e742281c651c4c4859d231faa0bdacf53b",
+      "skillPath": "skills/SKILL.md",
+      "source": "Tencent/WeChatReading",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Tencent/WeChatReading.git",
+      "updatedAt": "2026-12-26T04:54:58.267Z"
+    },
+    "writing-for-agents": {
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "installedAt": "2026-12-25T15:27:29.617Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "ad2925850efb8973a72d2e666f7a975f9a2d4a9b",
+      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-25T15:27:29.617Z"
     }
   },
-  "dismissed": {}
+  "version": 3
 }

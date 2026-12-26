@@ -1,4 +1,4 @@
-SVG 规范存储在 `.serena/svg-specs.md`，已精简为当前项目通用规范。
+SVG 规范存储在 `.serena/svg-specs.md`。修改流程图时以该文件与当前 `assets/*.svg` 为准。
 
 ## 主题（archify dual-theme SVG）
 

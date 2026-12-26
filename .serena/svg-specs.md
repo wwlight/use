@@ -3,18 +3,13 @@
 ## 项目
 
 `assets/install-flow.svg` — Use 一键安装流程
+`assets/init-flow.svg` — Use 初始化流程
 `assets/dispatch-flow.svg` — Use 命令分发流程
+`assets/sync-flow.svg` — Use 配置同步流程
 
 ## 生成方式
 
-```bash
-# 1. 写 use.json（architecture 模式）
-# 2. 渲染
-node archify/bin/archify.mjs render architecture assets/use.json assets/use.html
-# 3. 从 HTML 提取 SVG，清理
-# 4. 添加 header 区域（title + legend + 分割线）
-# 5. 将 diagram 主体包裹 <g transform="translate(0, 42)">
-```
+使用 archify skill 渲染 architecture 图，再按本文补 header、transform 与主题色。本仓库不包含 `archify/` 目录。
 
 ## 画布与边框
 
@@ -47,11 +42,11 @@ y=52，全宽 x1=0 x2=800，stroke="var(--frontend-stroke)" stroke-width=1.5
 
 | 角色     | 深色 fill            | 深色 stroke | 浅色 fill             | 浅色 stroke |
 | -------- | -------------------- | ----------- | --------------------- | ----------- |
-| Frontend | rgba(8,51,68,0.4)    | #22d3ee     | rgba(34,211,238,0.15) | #0891b2     |
-| Backend  | rgba(6,78,59,0.4)    | #34d399     | rgba(52,211,153,0.18) | #059669     |
+| Frontend | rgba(6,78,59,0.4)    | #34d399     | rgba(52,211,153,0.18) | #059669     |
+| Backend  | rgba(8,51,68,0.4)    | #22d3ee     | rgba(34,211,238,0.15) | #0891b2     |
 | Security | rgba(180,70,20,0.35) | #f97316     | rgba(249,115,22,0.15) | #e11d48     |
 
-> dispatch-flow.svg 中 Frontend↔Backend 色值互换（Frontend=绿 #34d399, Backend=青 #22d3ee）
+四张流程图使用同一套角色色：Frontend 绿，Backend 青，Security 橙。
 
 ## Diagram 主体（分割线下方）
 

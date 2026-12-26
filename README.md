@@ -1,5 +1,7 @@
 # 个人配置
 
+改这个仓库时先读 [AGENTS.md](AGENTS.md)。
+
 <!-- BEGIN GENERATED GITHUB ACCEL DOCS -->
 使用需要 Node.js 环境。
 
