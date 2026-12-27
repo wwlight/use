@@ -721,7 +721,7 @@
   <rect x="10" y="0" width="780" height="100%" fill="none" stroke="var(--frontend-stroke)" stroke-width="3" rx="6" />
   <!-- Title -->
   <text x="30" y="24" class="t-primary" font-size="14" font-weight="700">Use — 命令分发流程</text>
-  <text x="30" y="40" class="t-muted" font-size="10">vpr &lt;task&gt; → 按平台转发</text>
+  <text x="30" y="40" class="t-muted" font-size="10">use / vpr &lt;task&gt; → 按平台转发</text>
   <!-- Legend -->
   <text x="770" y="19" class="t-primary" font-size="9" font-weight="600" text-anchor="end">Legend</text>
   <rect x="628" y="31" width="14" height="9" rx="2" class="c-frontend" stroke-width="1" />
@@ -773,13 +773,13 @@
     <!-- Components -->
     <rect x="320" y="30" width="160" height="56" rx="6" class="c-mask" />
     <rect x="320" y="30" width="160" height="56" rx="6" class="c-frontend" stroke-width="1.5" />
-    <text x="400" y="56" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">vpr task</text>
+    <text x="400" y="56" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">use / vpr</text>
     <text x="400" y="72" class="t-muted" font-size="9" text-anchor="middle">→ src/cli.js</text>
 
     <rect x="30" y="126" width="170" height="56" rx="6" class="c-mask" />
     <rect x="30" y="126" width="170" height="56" rx="6" class="c-backend dash-flow-box" stroke-width="2"
           stroke-dasharray="4,4" />
-    <text x="115" y="152" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">vpr pm · brew</text>
+    <text x="115" y="152" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pm · brew</text>
     <text x="115" y="168" class="t-muted" font-size="9" text-anchor="middle">init / backup / setup / sync</text>
 
     <rect x="320" y="126" width="160" height="56" rx="6" class="c-mask" />
@@ -789,14 +789,14 @@
     <rect x="600" y="126" width="170" height="56" rx="6" class="c-mask" />
     <rect x="600" y="126" width="170" height="56" rx="6" class="c-backend dash-flow-box" stroke-width="2"
           stroke-dasharray="4,4" />
-    <text x="685" y="152" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">vpr pm · scoop</text>
+    <text x="685" y="152" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pm · scoop</text>
     <text x="685" y="168" class="t-muted" font-size="9" text-anchor="middle">init / backup / setup / sync</text>
 
     <rect x="90" y="238" width="250" height="56" rx="6" class="c-mask" />
     <rect x="90" y="238" width="250" height="56" rx="6" class="c-backend dash-flow-box" stroke-width="2"
           stroke-dasharray="4,4" />
     <text x="215" y="264" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">zsh-plugin / skills / git-setup</text>
-    <text x="215" y="280" class="t-muted" font-size="9" text-anchor="middle">generate · repo-update</text>
+    <text x="215" y="280" class="t-muted" font-size="9" text-anchor="middle">generate · doctor · register</text>
 
     <rect x="470" y="238" width="210" height="56" rx="6" class="c-mask" />
     <rect x="470" y="238" width="210" height="56" rx="6" class="c-backend dash-flow-box" stroke-width="2"

@@ -4,6 +4,9 @@
   "description": "A tool for managing my development environment",
   "license": "ISC",
   "author": "wwlight",
+  "bin": {
+    "use": "./bin/use.js"
+  },
   "type": "module",
   "scripts": {
     "pm": "node ./src/cli.js pm",
@@ -19,6 +22,8 @@
     "clink": "node ./src/cli.js clink",
     "generate": "node ./src/cli.js generate",
     "repo-update": "node ./src/cli.js repo-update",
+    "register": "node ./src/cli.js register",
+    "doctor": "node ./src/cli.js doctor",
     "fmt": "vp fmt -c .oxfmtrc.json",
     "prepare": "vp hooks enable",
     "test": "node --test"

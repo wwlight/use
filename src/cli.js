@@ -14,6 +14,9 @@ import { runGenerateCommand } from './commands/generate.js';
 import { runSkillsCommand } from './commands/skills.js';
 import { runZshPluginCommand } from './commands/zsh-plugin.js';
 import { runRepoUpdateCommand } from './commands/repo-update.js';
+import { runRegisterCommand } from './commands/register.js';
+import { runDoctorCommand } from './commands/doctor.js';
+import { printHelp } from './commands/help.js';
 import { runBrewPmCommand } from './pm/brew/index.js';
 import { runScoopPmCommand } from './pm/scoop/index.js';
 const COMMANDS = {
@@ -54,6 +57,14 @@ const COMMANDS = {
     platforms: ['macos', 'windows'],
     run: (_platform, args) => runRepoUpdateCommand(args[0]),
   },
+  register: {
+    platforms: ['macos', 'windows'],
+    run: () => runRegisterCommand(),
+  },
+  doctor: {
+    platforms: ['macos', 'windows'],
+    run: (platform) => runDoctorCommand(platform),
+  },
 };
 const ALL = Object.keys(COMMANDS);
 async function runTask(task, args) {
@@ -83,8 +94,13 @@ async function main() {
   const tokens = stripArgSeparator(process.argv.slice(2));
   const task = tokens[0];
   const args = tokens.slice(1);
-  if (!task || !ALL.includes(task)) {
-    console.error(`Usage: node src/cli.js <${ALL.join('|')}> [args...]`);
+  if (!task || task === 'help' || task === '-h' || task === '--help') {
+    printHelp();
+    process.exit(0);
+  }
+  if (!ALL.includes(task)) {
+    error(`未知命令：${task}`);
+    printHelp();
     process.exit(1);
   }
   try {

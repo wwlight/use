@@ -100,7 +100,13 @@ $env:USE_PROFILE='full'; $env:USE_ACCEL='ghproxy-net'; irm https://ghproxy.net/h
 
 ## 通用命令
 
+安装完成后，任意目录可执行 `use <命令>`。入口默认写到 `~/.local/bin`。在仓库里执行 `vpr register` 即可注册或改绑到当前检出。管道安装可用 `USE_HOME` 指定克隆目录。
+
+仓库内也可继续用 `vpr <命令>`。
+
 ```sh
+vpr register                      # 注册 use 到 PATH，绑到当前检出
+vpr doctor                        # 检查 Node、包管理器、CLI 映射与生成物
 vpr pm                            # 安装包管理器（brew / scoop），交互选镜像
 vpr init                          # 初始化
 vpr init -- lite                  # 尝鲜版
@@ -145,7 +151,8 @@ Get-ChildItem runtime,configs -Recurse -Include *.ps1,*.psm1 | Unblock-File
 
 ```text
 .
-├── install.sh / install.ps1      # 一键安装（拉仓库 → Node CLI）
+├── install.sh / install.ps1      # 一键安装（拉仓库 → Node CLI → 注册 use）
+├── bin/use.js                    # PATH 入口；安装后映射到当前检出
 ├── package.json                  # vpr / npm → src/cli.js
 ├── manifests/                    # SSOT：镜像、Brewfile/Scoop 备份路径、sync 清单
 │   ├── common.json

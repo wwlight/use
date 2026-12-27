@@ -3,7 +3,16 @@ set -e
 
 REPO="https://github.com/wwlight/use.git"
 REPO_ZIP="https://github.com/wwlight/use/archive/refs/heads/main.zip"
-INSTALL_DIR="${HOME}/Desktop/use"
+INSTALL_DIR="${USE_HOME:-${HOME}/Desktop/use}"
+LOCAL_CHECKOUT=0
+# File checkout uses this script's directory. curl | bash clones to INSTALL_DIR.
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+  _script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  if [[ -f "$_script_dir/src/cli.js" && -f "$_script_dir/manifests/common.json" ]]; then
+    INSTALL_DIR="$_script_dir"
+    LOCAL_CHECKOUT=1
+  fi
+fi
 ZIP_EXTRACT_NAME="use-main"
 # Per-request timeout so a dead mirror fails fast instead of hanging.
 CONNECT_TIMEOUT=15
@@ -311,6 +320,9 @@ next_timestamped_dir() {
 }
 
 ensure_repo() {
+  if [ "$LOCAL_CHECKOUT" = 1 ]; then
+    return
+  fi
   local target="$INSTALL_DIR"
 
   if [ ! -e "$target" ]; then
@@ -418,6 +430,8 @@ install_macos() {
     run_cli init
   fi
   unset USE_INSTALLER
+
+  run_cli register
 
   printf '\n' >&2
   success "Installation complete. The system is ready."

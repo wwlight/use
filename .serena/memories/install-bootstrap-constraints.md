@@ -14,7 +14,7 @@
 1. 解析 help / `lite|full`（脚本内写死）。
 2. 准备 Node.js >= 18（没有则走 vite-plus）。这一步在拉仓库之前。
 3. 拉仓库：先 zip，失败再 `git clone`。全新安装不要求本机已有 Git；更新已有检出才要求 Git。
-4. 进入检出后执行 `node src/cli.js pm`，再执行 `node src/cli.js init`。`pm` 已部署过的 helper 不进入随后的 config sync（`USE_INSTALLER=1`）。
+4. 进入检出后执行 `node src/cli.js pm`，再执行 `node src/cli.js init`，最后执行 `node src/cli.js register`。`pm` 已部署过的 helper 不进入随后的 config sync（`USE_INSTALLER=1`）。本地文件执行安装脚本时使用脚本所在目录，不重新拉取；管道安装默认克隆到桌面，可用 `USE_HOME` 覆盖。
 
 Windows 的 Scoop 安装发生在第 4 步，由 `src/pm/scoop` 调用 `runtime/scoop/bootstrap/entry.ps1`。macOS 的 Homebrew 同样在第 4 步，由 `src/pm/brew` 完成。引导脚本本身不在克隆前安装 Scoop 或 Git。
 

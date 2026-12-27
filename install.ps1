@@ -10,7 +10,17 @@ if ([string]::IsNullOrWhiteSpace($InstallProfile)) {
 $Repo = 'https://github.com/wwlight/use.git'
 $RepoZip = 'https://github.com/wwlight/use/archive/refs/heads/main.zip'
 $ZipExtractName = 'use-main'
-$InstallDir = "$env:USERPROFILE\Desktop\use"
+$InstallDir = if ($env:USE_HOME) { $env:USE_HOME } else { "$env:USERPROFILE\Desktop\use" }
+$LocalCheckout = $false
+# File checkout uses this script's directory. irm | iex clones to $InstallDir.
+if (-not [string]::IsNullOrEmpty($PSCommandPath) -and (Test-Path -LiteralPath $PSCommandPath)) {
+    $scriptDir = Split-Path -Parent $PSCommandPath
+    if ((Test-Path -LiteralPath (Join-Path $scriptDir 'src\cli.js')) -and
+        (Test-Path -LiteralPath (Join-Path $scriptDir 'manifests\common.json'))) {
+        $InstallDir = $scriptDir
+        $LocalCheckout = $true
+    }
+}
 # BEGIN GENERATED GITHUB ACCEL
 $GithubAccelIds = @(
     'ghproxy',
@@ -657,7 +667,10 @@ Ensure-NodeRuntime
 $env:GIT_HTTP_LOW_SPEED_LIMIT = '1'
 $env:GIT_HTTP_LOW_SPEED_TIME = '15'
 
-if (-not (Test-Path $InstallDir)) {
+if ($LocalCheckout) {
+  Write-Step "Using local checkout at $(Format-DisplayPath $InstallDir)"
+}
+elseif (-not (Test-Path $InstallDir)) {
   Write-Step "Fetching repository to $(Format-DisplayPath $InstallDir)"
   Fetch-UseRepository $InstallDir
 }
@@ -711,6 +724,8 @@ try {
   } else {
     Invoke-UseCli -CliArgs @('init')
   }
+
+  Invoke-UseCli -CliArgs @('register')
 
   Write-Host ''
   Write-Success 'Installation complete. The system is ready.'

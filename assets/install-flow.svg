@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 780 724" role="img" aria-label="Use — 一键安装流程">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 780 820" role="img" aria-label="Use — 一键安装流程">
   <title>Use — 一键安装流程</title>
   <style>
     <![CDATA[/* ==========================================================
@@ -755,7 +755,7 @@
   <rect x="10" y="0" width="780" height="100%" fill="none" stroke="var(--frontend-stroke)" stroke-width="3" rx="6" />
   <!-- Title -->
   <text x="30" y="24" class="t-primary" font-size="14" font-weight="700">Use — 一键安装流程</text>
-  <text x="30" y="40" class="t-muted" font-size="10">确保 Node · 取得仓库 · vpr pm → vpr init</text>
+  <text x="30" y="40" class="t-muted" font-size="10">确保 Node · 取得仓库 · pm → init → register</text>
   <!-- Legend -->
   <text x="770" y="19" class="t-primary" font-size="9" font-weight="600" text-anchor="end">Legend</text>
   <rect x="628" y="31" width="14" height="9" rx="2" class="c-frontend" stroke-width="1" />
@@ -907,30 +907,55 @@
 
     <rect x="320" y="414" width="160" height="56" rx="6" class="c-mask" />
     <rect x="320" y="414" width="160" height="56" rx="6" class="c-frontend" stroke-width="1.5" />
-    <text x="400" y="440" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">~/Desktop/use</text>
-    <text x="400" y="456" class="t-muted" font-size="9" text-anchor="middle">本地仓库已是最新</text>
+    <text x="400" y="440" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">当前检出</text>
+    <text x="400" y="456" class="t-muted" font-size="9" text-anchor="middle">本地 · Desktop · USE_HOME</text>
 
     <rect x="30" y="510" width="175" height="56" rx="6" class="c-mask" />
     <rect x="30" y="510" width="175" height="56" rx="6" class="c-backend" stroke-width="1.5" />
-    <text x="117.5" y="536" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">vpr pm</text>
+    <text x="117.5" y="536" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pm</text>
     <text x="117.5" y="552" class="t-muted" font-size="9" text-anchor="middle">安装 brew · 选镜像</text>
 
     <rect x="595" y="510" width="175" height="56" rx="6" class="c-mask" />
     <rect x="595" y="510" width="175" height="56" rx="6" class="c-backend" stroke-width="1.5" />
-    <text x="682.5" y="536" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">vpr pm</text>
+    <text x="682.5" y="536" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">pm</text>
     <text x="682.5" y="552" class="t-muted" font-size="9" text-anchor="middle">安装 scoop</text>
 
     <rect x="30" y="606" width="175" height="56" rx="6" class="c-mask" />
-    <rect x="30" y="606" width="175" height="56" rx="6" class="c-backend dash-flow-box" stroke-width="2"
-          stroke-dasharray="4,4" />
-    <text x="117.5" y="632" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">vpr init</text>
+    <rect x="30" y="606" width="175" height="56" rx="6" class="c-backend" stroke-width="1.5" />
+    <text x="117.5" y="632" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">init</text>
     <text x="117.5" y="648" class="t-muted" font-size="9" text-anchor="middle">init 初始化流程</text>
 
     <rect x="595" y="606" width="175" height="56" rx="6" class="c-mask" />
-    <rect x="595" y="606" width="175" height="56" rx="6" class="c-backend dash-flow-box" stroke-width="2"
-          stroke-dasharray="4,4" />
-    <text x="682.5" y="632" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">vpr init</text>
+    <rect x="595" y="606" width="175" height="56" rx="6" class="c-backend" stroke-width="1.5" />
+    <text x="682.5" y="632" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">init</text>
     <text x="682.5" y="648" class="t-muted" font-size="9" text-anchor="middle">init 初始化流程</text>
+
+    <path id="ip14" d="M 117.5 662 L 117.5 702" class="a-emphasis" stroke-width="1.2"
+          marker-end="url(#arrowhead-emphasis)" />
+    <circle r="3" class="dot-emphasis">
+      <animateMotion dur="1.5s" repeatCount="indefinite">
+        <mpath href="#ip14" />
+      </animateMotion>
+    </circle>
+    <path id="ip15" d="M 682.5 662 L 682.5 702" class="a-emphasis" stroke-width="1.2"
+          marker-end="url(#arrowhead-emphasis)" />
+    <circle r="3" class="dot-emphasis">
+      <animateMotion dur="1.5s" repeatCount="indefinite">
+        <mpath href="#ip15" />
+      </animateMotion>
+    </circle>
+
+    <rect x="30" y="702" width="175" height="56" rx="6" class="c-mask" />
+    <rect x="30" y="702" width="175" height="56" rx="6" class="c-backend dash-flow-box" stroke-width="2"
+          stroke-dasharray="4,4" />
+    <text x="117.5" y="728" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">register</text>
+    <text x="117.5" y="744" class="t-muted" font-size="9" text-anchor="middle">注册 use 到 PATH</text>
+
+    <rect x="595" y="702" width="175" height="56" rx="6" class="c-mask" />
+    <rect x="595" y="702" width="175" height="56" rx="6" class="c-backend dash-flow-box" stroke-width="2"
+          stroke-dasharray="4,4" />
+    <text x="682.5" y="728" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">register</text>
+    <text x="682.5" y="744" class="t-muted" font-size="9" text-anchor="middle">注册 use 到 PATH</text>
 
     <!-- Connection labels -->
     <rect x="248.5" y="38" width="34" height="14" rx="3" class="c-mask" />
