@@ -13,7 +13,7 @@
 
 ## 地图
 
-- CLI 入口为 `bin/use.js`，加载 `src/cli.js`。`use register` 把 `use` 注册到 `~/.local/bin`（Windows 为 `use.cmd`），并绑到当前检出。安装脚本在仓库落地后调用同一命令。`node src/cli.js <cmd>` 与 `use <cmd>` 相同。命令名单以 `package.json` 与 `README.md` 为准。
+- CLI 入口为 `bin/use.js`，加载 `src/cli.js`。`use register` 把 `use` 注册到 `~/.local/bin`（Windows 同时写入 `use.cmd` 与无后缀 `use`，供 zsh 查找），并绑到当前检出。安装脚本在仓库落地后调用同一命令。`node src/cli.js <cmd>` 与 `use <cmd>` 相同。命令名单以 `package.json` 与 `README.md` 为准。
 - 单一数据源为 `manifests/common.json`、`manifests/macos.json`、`manifests/windows.json`。
 - `src/` 存放可移植 JS。`runtime/` 存放本机原生载荷。`runtime/scoop/bootstrap/` 仅由仓库内 `use pm` 调用。
 - `src/core/runtime-lib.js` 列出的 `src/lib/` 文件会部署到 Homebrew 与 Scoop 的本机 lib。

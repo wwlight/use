@@ -54,9 +54,18 @@ function cliMapped(root) {
     return { ok: false, detail: `${formatLocalDisplay(target)} is missing` };
   if (process.platform === 'win32') {
     const text = fs.readFileSync(target, 'utf8');
-    return text.includes(source)
+    if (!text.includes(source)) {
+      return { ok: false, detail: `${formatLocalDisplay(target)} does not point at this checkout` };
+    }
+    const shTarget = path.join(binDir(), 'use');
+    if (!fs.existsSync(shTarget)) {
+      return { ok: false, detail: `${formatLocalDisplay(shTarget)} is missing` };
+    }
+    const shText = fs.readFileSync(shTarget, 'utf8');
+    const entry = source.replace(/\\/g, '/');
+    return shText.includes(entry) || shText.includes(source)
       ? { ok: true, detail: formatLocalDisplay(target) }
-      : { ok: false, detail: `${formatLocalDisplay(target)} does not point at this checkout` };
+      : { ok: false, detail: `${formatLocalDisplay(shTarget)} does not point at this checkout` };
   }
   try {
     const real = fs.realpathSync(target);

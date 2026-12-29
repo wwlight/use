@@ -3,20 +3,20 @@
         {
             "Name": "main",
             "Source": "https://github.com/ScoopInstaller/Main",
-            "Updated": "2026-12-09T12:30:34+08:00",
-            "Manifests": 1742
+            "Updated": "2026-12-29T12:35:23+08:00",
+            "Manifests": 1768
         },
         {
             "Name": "extras",
             "Source": "https://github.com/ScoopInstaller/Extras",
-            "Updated": "2026-12-09T12:30:20+08:00",
-            "Manifests": 2482
+            "Updated": "2026-12-29T12:34:12+08:00",
+            "Manifests": 2484
         },
         {
             "Name": "versions",
             "Source": "https://github.com/ScoopInstaller/Versions",
-            "Updated": "2026-12-09T10:02:18+08:00",
-            "Manifests": 651
+            "Updated": "2026-12-29T11:04:42+08:00",
+            "Manifests": 653
         },
         {
             "Name": "nerd-fonts",
@@ -27,7 +27,7 @@
         {
             "Name": "tools3000",
             "Source": "https://github.com/yuan278501381/Tools3000",
-            "Updated": "2026-12-09T11:29:29+08:00",
+            "Updated": "2026-12-27T02:16:05+08:00",
             "Manifests": 1
         }
     ],
@@ -55,30 +55,30 @@
         },
         {
             "Name": "clash-party",
-            "Version": "2.0.5",
+            "Version": "2.0.6",
             "Source": "extras",
-            "Updated": "2026-12-03T14:17:12.8342337+08:00",
+            "Updated": "2026-12-29T13:06:36.8958702+08:00",
             "Info": ""
         },
         {
             "Name": "clink",
-            "Version": "1.9.37",
+            "Version": "1.9.38",
             "Source": "main",
-            "Updated": "2026-12-03T14:08:09.8697057+08:00",
+            "Updated": "2026-12-29T13:06:45.7104552+08:00",
             "Info": ""
         },
         {
             "Name": "cursor",
-            "Version": "3.33.38",
+            "Version": "3.36.17",
             "Source": "extras",
-            "Updated": "2026-12-09T12:34:26.3059382+08:00",
+            "Updated": "2026-12-29T13:09:05.2640327+08:00",
             "Info": ""
         },
         {
             "Name": "cursor-cli",
-            "Version": "2026.12.04-3564be9",
+            "Version": "2026.12.23-045d656",
             "Source": "main",
-            "Updated": "2026-12-09T12:34:43.601341+08:00",
+            "Updated": "2026-12-29T13:07:03.1005236+08:00",
             "Info": ""
         },
         {
@@ -90,9 +90,9 @@
         },
         {
             "Name": "dbeaver",
-            "Version": "26.3.0",
+            "Version": "26.3.1",
             "Source": "extras",
-            "Updated": "2026-12-03T14:10:36.1070987+08:00",
+            "Updated": "2026-12-29T13:20:31.7028123+08:00",
             "Info": ""
         },
         {
@@ -118,16 +118,16 @@
         },
         {
             "Name": "fzf",
-            "Version": "0.75.0",
+            "Version": "0.77.0",
             "Source": "main",
-            "Updated": "2026-11-12T10:32:47.6579682+08:00",
+            "Updated": "2026-12-29T13:20:42.3292892+08:00",
             "Info": ""
         },
         {
             "Name": "gh",
-            "Version": "2.106.1",
+            "Version": "2.108.0",
             "Source": "main",
-            "Updated": "2026-12-09T12:34:55.1363761+08:00",
+            "Updated": "2026-12-29T13:20:51.7859778+08:00",
             "Info": ""
         },
         {
@@ -139,9 +139,9 @@
         },
         {
             "Name": "googlechrome",
-            "Version": "159.0.8154.59",
+            "Version": "159.0.8154.113",
             "Source": "extras",
-            "Updated": "2026-12-09T12:35:24.3552281+08:00",
+            "Updated": "2026-12-29T13:21:34.5010182+08:00",
             "Info": ""
         },
         {
@@ -160,9 +160,9 @@
         },
         {
             "Name": "localsend",
-            "Version": "1.19.0",
+            "Version": "1.19.1",
             "Source": "extras",
-            "Updated": "2026-12-03T14:18:51.0270625+08:00",
+            "Updated": "2026-12-29T13:21:46.9119661+08:00",
             "Info": ""
         },
         {
@@ -181,9 +181,9 @@
         },
         {
             "Name": "mise",
-            "Version": "2026.12.5",
+            "Version": "2026.12.21",
             "Source": "main",
-            "Updated": "2026-12-09T12:35:42.549107+08:00",
+            "Updated": "2026-12-29T13:22:16.5684782+08:00",
             "Info": ""
         },
         {
@@ -195,9 +195,9 @@
         },
         {
             "Name": "motrix",
-            "Version": "2.5.2",
+            "Version": "2.7.2",
             "Source": "extras",
-            "Updated": "2026-12-03T14:19:43.0070789+08:00",
+            "Updated": "2026-12-29T13:22:53.826445+08:00",
             "Info": ""
         },
         {
@@ -209,58 +209,58 @@
         },
         {
             "Name": "nginx",
-            "Version": "1.31.10",
+            "Version": "1.31.11",
             "Source": "main",
-            "Updated": "2026-12-03T14:21:38.7104508+08:00",
+            "Updated": "2026-12-29T13:23:00.4377509+08:00",
             "Info": ""
         },
         {
             "Name": "obsidian",
-            "Version": "1.15.1",
+            "Version": "1.16.2",
             "Source": "extras",
-            "Updated": "2026-12-03T16:13:31.0667508+08:00",
+            "Updated": "2026-12-29T13:23:49.025099+08:00",
             "Info": ""
         },
         {
             "Name": "onefetch",
-            "Version": "3.3.0",
+            "Version": "3.6.0",
             "Source": "extras",
-            "Updated": "2026-12-03T14:21:43.9011988+08:00",
+            "Updated": "2026-12-29T13:23:57.3732209+08:00",
             "Info": ""
         },
         {
             "Name": "opencode2",
-            "Version": "2.4.6",
+            "Version": "2.6.7",
             "Source": "versions",
-            "Updated": "2026-12-09T12:35:54.1149358+08:00",
+            "Updated": "2026-12-29T13:24:20.4327383+08:00",
             "Info": ""
         },
         {
             "Name": "orca-ide",
-            "Version": "1.4.300",
+            "Version": "1.4.326",
             "Source": "extras",
-            "Updated": "2026-12-09T12:36:45.0288219+08:00",
+            "Updated": "2026-12-29T13:26:06.6720398+08:00",
             "Info": ""
         },
         {
             "Name": "picgo",
-            "Version": "3.0.5",
+            "Version": "3.1.0",
             "Source": "extras",
-            "Updated": "2026-12-09T12:37:17.0019608+08:00",
+            "Updated": "2026-12-29T13:26:47.2188669+08:00",
             "Info": ""
         },
         {
             "Name": "starship",
-            "Version": "1.28.0",
+            "Version": "1.28.1",
             "Source": "main",
-            "Updated": "2026-12-09T12:37:23.0314091+08:00",
+            "Updated": "2026-12-29T13:26:54.8947379+08:00",
             "Info": ""
         },
         {
             "Name": "switchhosts",
-            "Version": "5.0.3",
+            "Version": "5.0.4",
             "Source": "extras",
-            "Updated": "2026-11-12T11:13:06.1327282+08:00",
+            "Updated": "2026-12-29T13:27:06.4428047+08:00",
             "Info": ""
         },
         {
@@ -272,16 +272,16 @@
         },
         {
             "Name": "tools3000",
-            "Version": "1.6.41",
+            "Version": "1.7.25",
             "Source": "tools3000",
-            "Updated": "2026-12-09T13:06:50.0646917+08:00",
+            "Updated": "2026-12-29T13:27:27.9604153+08:00",
             "Info": ""
         },
         {
             "Name": "uv",
-            "Version": "0.13.13",
+            "Version": "0.14.0",
             "Source": "main",
-            "Updated": "2026-12-09T12:37:33.3894751+08:00",
+            "Updated": "2026-12-29T13:27:41.343723+08:00",
             "Info": ""
         },
         {
@@ -293,16 +293,16 @@
         },
         {
             "Name": "wechat",
-            "Version": "4.2.1.52",
+            "Version": "4.2.2.13",
             "Source": "extras",
-            "Updated": "2026-12-09T12:38:11.8833181+08:00",
+            "Updated": "2026-12-29T13:28:56.5609877+08:00",
             "Info": ""
         },
         {
             "Name": "winrar",
-            "Version": "7.23",
+            "Version": "7.30",
             "Source": "extras",
-            "Updated": "2026-07-03T03:23:51.9704217+08:00",
+            "Updated": "2026-12-29T13:29:12.7041367+08:00",
             "Info": ""
         },
         {

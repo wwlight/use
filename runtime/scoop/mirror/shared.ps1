@@ -95,6 +95,115 @@ function Test-ScoopMirrorAccelIsOfficial {
     return [string]::IsNullOrWhiteSpace([string]$cfg.ActivePrefix)
 }
 
+function Test-ScoopMirrorGithubPageHost {
+    param([string]$Url)
+    try { $hostName = ([Uri]$Url).Host }
+    catch { return $false }
+    return ($hostName -eq 'github.com' -or $hostName -eq 'www.github.com')
+}
+
+function Get-ScoopMirrorRedirectLocation {
+    param(
+        [string]$Url,
+        [string]$Method = 'HEAD'
+    )
+
+    if (-not $script:ScoopMirrorTlsReady) {
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        }
+        catch { }
+        $script:ScoopMirrorTlsReady = $true
+    }
+
+    $resp = $null
+    try {
+        $req = [System.Net.HttpWebRequest]::Create($Url)
+        $req.AllowAutoRedirect = $false
+        $req.Method = $Method
+        $req.Timeout = 10000
+        $req.ReadWriteTimeout = 10000
+        $req.UserAgent = 'Scoop/1.0 (+http://scoop.sh/)'
+        $req.Accept = '*/*'
+        try {
+            $resp = $req.GetResponse()
+        }
+        catch [System.Net.WebException] {
+            $resp = $_.Exception.Response
+            if (-not $resp) {
+                if ($Method -eq 'HEAD') {
+                    return (Get-ScoopMirrorRedirectLocation -Url $Url -Method 'GET')
+                }
+                return $null
+            }
+        }
+
+        $code = [int]$resp.StatusCode
+        if ($code -lt 300 -or $code -ge 400) {
+            if ($Method -eq 'HEAD' -and ($code -eq 403 -or $code -eq 405 -or $code -eq 501)) {
+                $resp.Close()
+                $resp = $null
+                return (Get-ScoopMirrorRedirectLocation -Url $Url -Method 'GET')
+            }
+            return $null
+        }
+
+        $loc = [string]$resp.Headers['Location']
+        if ([string]::IsNullOrWhiteSpace($loc)) { return $null }
+        return ([Uri]::new([Uri]$Url, $loc)).AbsoluteUri
+    }
+    catch {
+        if ($Method -eq 'HEAD') {
+            return (Get-ScoopMirrorRedirectLocation -Url $Url -Method 'GET')
+        }
+        return $null
+    }
+    finally {
+        if ($resp) { $resp.Close() }
+    }
+}
+
+# Follow vendor hops and keep the github.com URL so the active mirror can rewrite it.
+function Resolve-ScoopMirrorGithubHop {
+    param([string]$Url)
+
+    if ([string]::IsNullOrWhiteSpace($Url)) { return $Url }
+    if (-not $script:ScoopMirrorGithubHopCache) { $script:ScoopMirrorGithubHopCache = @{} }
+    if ($script:ScoopMirrorGithubHopCache.ContainsKey($Url)) {
+        return $script:ScoopMirrorGithubHopCache[$Url]
+    }
+
+    $resolved = $Url
+    $current = $Url
+    for ($i = 0; $i -lt 6; $i++) {
+        if (Test-ScoopMirrorGithubPageHost -Url $current) {
+            $resolved = $current
+            break
+        }
+        $next = Get-ScoopMirrorRedirectLocation -Url $current
+        if ([string]::IsNullOrWhiteSpace($next) -or $next -eq $current) { break }
+        $current = $next
+    }
+
+    $script:ScoopMirrorGithubHopCache[$Url] = $resolved
+    return $resolved
+}
+
+function Resolve-ScoopMirrorAccelUrl {
+    param([string]$Url)
+
+    $cfg = Get-ScoopMirrorAccelConfig
+    if (-not $cfg) { return $Url }
+
+    $bare = Strip-ScoopMirrorAccelPrefix -Url $Url -Prefixes $cfg.Prefixes
+    if (Test-ScoopMirrorAccelHost -Url $bare -Hosts $cfg.GithubHosts) { return $bare }
+    if (Test-ScoopMirrorAccelIsOfficial) { return $bare }
+
+    $hop = Resolve-ScoopMirrorGithubHop -Url $bare
+    if (Test-ScoopMirrorGithubPageHost -Url $hop) { return $hop }
+    return $bare
+}
+
 function Get-ScoopMirrorAccelCandidates {
     param([string]$Url)
 
@@ -105,7 +214,7 @@ function Get-ScoopMirrorAccelCandidates {
         return $one
     }
 
-    $bare = Strip-ScoopMirrorAccelPrefix -Url $Url -Prefixes $cfg.Prefixes
+    $bare = Resolve-ScoopMirrorAccelUrl -Url $Url
     if (-not (Test-ScoopMirrorAccelHost -Url $bare -Hosts $cfg.GithubHosts)) {
         $one = New-Object System.Collections.Generic.List[string]
         [void]$one.Add($bare)
@@ -167,7 +276,7 @@ function Get-ScoopMirrorAccelDirectHosts {
     if (-not $cfg) { return @() }
     $hosts = New-Object System.Collections.Generic.List[string]
     foreach ($url in @($Urls)) {
-        $bare = Strip-ScoopMirrorAccelPrefix -Url $url -Prefixes $cfg.Prefixes
+        $bare = Resolve-ScoopMirrorAccelUrl -Url $url
         if (Test-ScoopMirrorAccelHost -Url $bare -Hosts $cfg.GithubHosts) { continue }
         try { $hostName = ([Uri]$bare).Host }
         catch { continue }
@@ -193,7 +302,7 @@ function ConvertTo-ScoopMirrorUrl {
     $cfg = Get-ScoopMirrorAccelConfig
     if (-not $cfg) { return $Url }
 
-    $bare = Strip-ScoopMirrorAccelPrefix -Url $Url -Prefixes $cfg.Prefixes
+    $bare = Resolve-ScoopMirrorAccelUrl -Url $Url
     if (-not (Test-ScoopMirrorAccelHost -Url $bare -Hosts $cfg.GithubHosts)) {
         return $bare
     }

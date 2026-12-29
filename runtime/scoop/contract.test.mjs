@@ -196,6 +196,8 @@ assert.match(mirrorHook, /Test-ScoopMirrorAccelIsOfficial/);
 assert.match(mirrorHook, /if \(Test-ScoopMirrorAccelIsOfficial\) \{ return \}/);
 assert.match(mirrorCli, /official only \(no mirror fallback\)/);
 assert.match(mirrorShared, /Official: bare GitHub URL only/);
+assert.match(mirrorShared, /function Resolve-ScoopMirrorGithubHop/);
+assert.match(mirrorShared, /function Resolve-ScoopMirrorAccelUrl/);
 
 assert.match(rootInstall, /Ensure-NodeRuntime/);
 assert.match(rootInstall, /Invoke-UseCli -CliArgs \$pmArgs/);

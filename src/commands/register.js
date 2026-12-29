@@ -27,7 +27,26 @@ function writeWindowsCmd(source, target) {
   fs.writeFileSync(target, `@echo off\r\n"${node}" "${source}" %*\r\n`, 'ascii');
 }
 
+function writeWindowsSh(source, target) {
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  const node = process.execPath.replace(/\\/g, '/');
+  const entry = source.replace(/\\/g, '/');
+  fs.writeFileSync(target, `#!/bin/sh\nexec "${node}" "${entry}" "$@"\n`, 'utf8');
+  fs.chmodSync(target, 0o755);
+}
+
+function psSingleQuote(value) {
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
+function normalizeWinPath(entry) {
+  let value = String(entry || '').trim();
+  while (value.includes('\\\\')) value = value.replace(/\\\\/g, '\\');
+  return value.replace(/[\\/]+$/, '').toLowerCase();
+}
+
 function ensureWindowsUserPath(dir) {
+  if (process.env.USE_BIN_DIR?.trim()) return;
   const current = spawnSync(
     'powershell.exe',
     ['-NoProfile', '-Command', "[Environment]::GetEnvironmentVariable('Path','User')"],
@@ -38,20 +57,15 @@ function ensureWindowsUserPath(dir) {
     .split(';')
     .map((entry) => entry.trim())
     .filter(Boolean);
-  if (
-    parts.some(
-      (entry) =>
-        entry.replace(/[\\/]+$/, '').toLowerCase() === dir.replace(/[\\/]+$/, '').toLowerCase(),
-    )
-  )
-    return;
+  const want = normalizeWinPath(dir);
+  if (parts.some((entry) => normalizeWinPath(entry) === want)) return;
   const next = userPath ? `${dir};${userPath}` : dir;
   const set = spawnSync(
     'powershell.exe',
     [
       '-NoProfile',
       '-Command',
-      `[Environment]::SetEnvironmentVariable('Path', ${JSON.stringify(next)}, 'User')`,
+      `[Environment]::SetEnvironmentVariable('Path', ${psSingleQuote(next)}, 'User')`,
     ],
     { encoding: 'utf8' },
   );
@@ -70,6 +84,7 @@ export function runRegisterCommand() {
   const target = path.join(dir, process.platform === 'win32' ? 'use.cmd' : 'use');
   if (process.platform === 'win32') {
     writeWindowsCmd(source, target);
+    writeWindowsSh(source, path.join(dir, 'use'));
     ensureWindowsUserPath(dir);
   } else {
     writeUnixLink(source, target);

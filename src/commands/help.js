@@ -6,9 +6,7 @@ export function printHelp() {
   const pmUsage = windows
     ? 'use pm [-- ghproxy|ghproxy-net|official]'
     : 'use pm [-- ustc|tuna|official]';
-  const pmDesc = windows
-    ? 'Install Scoop and choose a mirror'
-    : 'Install Homebrew and choose a mirror';
+  const pmDesc = windows ? '安装 Scoop 并选择镜像' : '安装 Homebrew 并选择镜像';
   const windowsUsage = windows
     ? `
   use zsh
@@ -17,14 +15,14 @@ export function printHelp() {
     : '';
   const windowsCommands = windows
     ? `
-  zsh            Install zsh into Git Bash
-  git-extras     Install git-extras
-  clink          Install Clink`
+  zsh            向 Git Bash 安装 zsh
+  git-extras     安装 git-extras
+  clink          安装 Clink`
     : '';
   const text = `
-use — manage a personal development environment
+use — 管理个人开发环境
 
-Usage:
+用法：
   ${pmUsage}
   use init [-- lite|full]
   use backup
@@ -39,20 +37,20 @@ Usage:
   use doctor${windowsUsage}
   use help
 
-Commands:
+命令：
   pm             ${pmDesc}
-  init           Install packages, plugins, config, and Git
-  backup         Back up installed packages to the repository
-  setup          Restore the full package list from the repository
-  sync           Sync config; print a plan first. backup writes the repo, restore writes local files
-  zsh-plugin     Install or update zsh plugins
-  skills         Prune global skills to the lock file
-  git-setup      Write global Git config
-  generate       Regenerate files derived from the manifests
-  repo-update    Reset a clean checkout to origin/main
-  register       Install use on PATH and bind it to this checkout
-  doctor         Check Node, package manager, CLI mapping, and generated files${windowsCommands}
-  help           Show this help
+  init           安装软件、插件、配置和 Git
+  backup         备份已装软件到仓库
+  setup          从仓库恢复完整软件清单
+  sync           同步配置；先打印计划。backup 写入仓库，restore 写回本机
+  zsh-plugin     安装或更新 zsh 插件
+  skills         按锁文件清理全局 skill
+  git-setup      写入全局 Git 配置
+  generate       重新生成清单派生文件
+  repo-update    将干净检出重置为 origin/main
+  register       把 use 注册到 PATH，并绑到当前检出
+  doctor         检查 Node、包管理器、CLI 映射与生成物${windowsCommands}
+  help           显示此帮助
 `.trim();
   console.log(text);
 }

@@ -20,11 +20,12 @@ describe('use cli', () => {
   it('prints help from any cwd', () => {
     const result = run(['help']);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /use — manage a personal development environment/);
+    assert.match(result.stdout, /use — 管理个人开发环境/);
     assert.match(result.stdout, /use sync/);
     assert.match(result.stdout, /--dry-run/);
     assert.match(result.stdout, /use doctor/);
-    assert.doesNotMatch(result.stdout, /Usage：/);
+    assert.match(result.stdout, /用法：/);
+    assert.doesNotMatch(result.stdout, /Usage:/);
     if (process.platform === 'darwin') {
       assert.match(result.stdout, /ustc\|tuna\|official/);
       assert.doesNotMatch(result.stdout, /use clink/);
@@ -55,15 +56,27 @@ describe('use cli', () => {
 
   it('register maps use into USE_BIN_DIR', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'use-register-'));
+    const readUserPath = () =>
+      spawnSync(
+        'powershell.exe',
+        ['-NoProfile', '-Command', "[Environment]::GetEnvironmentVariable('Path','User')"],
+        { encoding: 'utf8' },
+      ).stdout;
+    const beforePath = process.platform === 'win32' ? readUserPath() : '';
     const result = spawnSync(process.execPath, [bin, 'register'], {
       cwd: os.tmpdir(),
       encoding: 'utf8',
       env: { ...process.env, USE_BIN_DIR: dir },
     });
     assert.equal(result.status, 0, result.stderr);
+    if (process.platform === 'win32') assert.equal(readUserPath(), beforePath);
     const target = path.join(dir, process.platform === 'win32' ? 'use.cmd' : 'use');
     assert.equal(fs.existsSync(target), true);
-    if (process.platform !== 'win32') {
+    if (process.platform === 'win32') {
+      const shTarget = path.join(dir, 'use');
+      assert.equal(fs.existsSync(shTarget), true);
+      assert.match(fs.readFileSync(shTarget, 'utf8'), /bin\/use\.js/);
+    } else {
       assert.equal(fs.realpathSync(target), fs.realpathSync(bin));
     }
     fs.rmSync(dir, { recursive: true, force: true });
