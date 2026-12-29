@@ -27,7 +27,7 @@ export const SYNC_DIRECTION_CHOICES = [
 export const SYNC_DIRECTION_HINT =
   '1|backup=back up config to repository, 2|restore=restore config locally';
 export const SYNC_DIRECTION_EXAMPLE =
-  'Example: vpr sync backup  |  vpr sync restore  |  vpr sync 2';
+  'Example: use sync backup  |  use sync restore  |  use sync 2';
 
 /** Normalize CLI tokens like `1` / `backup` / `2` / `restore` to canonical `1`|`2`. */
 export function normalizeSyncDirection(value) {

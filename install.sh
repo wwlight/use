@@ -298,6 +298,9 @@ update_repo() {
     host=${host%%/*}
     git -C "$target" remote set-url origin "$url" || continue
     if spin "Syncing $host ..." git -C "$target" -c http.connectTimeout="$CONNECT_TIMEOUT" fetch origin main; then
+      if [ -n "$(git -C "$target" status --porcelain --untracked-files=no)" ]; then
+        error "Checkout has uncommitted changes; commit or stash them before update"
+      fi
       git -C "$target" reset --hard origin/main || error "Failed to reset local repository"
       success "Repository synced with origin/main"
       return 0

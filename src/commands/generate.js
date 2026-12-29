@@ -1,4 +1,4 @@
-import { canceled, step, success, error } from '../core/log.js';
+import { canceled, note, step, success, error } from '../core/log.js';
 import { canOpenTerminal } from '../lib/tty-term.js';
 import { formatAlignedChoices, runMenuSelect } from '../lib/menu-select.js';
 import { generateBrewMirrorFiles } from '../generate/brew-mirror.js';
@@ -24,6 +24,8 @@ async function runGenerator(value) {
     step(`Generating ${gen.value}...`);
     gen.run();
     success(gen.done);
+    if (gen.value === 'github-accel') note('Deploy with use sync restore');
+    if (gen.value === 'brew-mirror') note('Deploy with use pm');
   }
   return 0;
 }
@@ -32,7 +34,7 @@ export async function runGenerateCommand(args = []) {
   if (clean[0] === '-h' || clean[0] === '--help' || clean[0] === 'help') {
     console.log(
       [
-        'Usage: vpr generate [all|<target>]',
+        'Usage: use generate [all|<target>]',
         '',
         'Regenerate files derived from the manifests:',
         '  all            生成全部产物',
@@ -45,7 +47,7 @@ export async function runGenerateCommand(args = []) {
   }
   if (clean[0]) return runGenerator(clean[0]);
   if (!canOpenTerminal()) {
-    error('Pass a target in non-interactive environments (example: vpr generate all)');
+    error('Pass a target in non-interactive environments (example: use generate all)');
     return 1;
   }
   try {

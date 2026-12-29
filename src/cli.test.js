@@ -22,6 +22,7 @@ describe('use cli', () => {
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /use — 管理个人开发环境/);
     assert.match(result.stdout, /use sync/);
+    assert.match(result.stdout, /--dry-run/);
     assert.match(result.stdout, /use doctor/);
     assert.doesNotMatch(result.stdout, /说明：/);
     if (process.platform === 'darwin') {

@@ -175,7 +175,7 @@ function Ensure-ScoopMainBucketGit {
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $mainGit)) {
         Write-ErrorAndExit (
             "Failed to add main bucket via $label ($url). " +
-            'Check network/mirror, then rerun: vpr pm'
+            'Check network/mirror, then rerun: use pm'
         )
     }
     Write-Detail "main bucket now a git repo ($label)" -Kind success

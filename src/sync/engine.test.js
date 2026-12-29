@@ -231,6 +231,74 @@ test('syncDirectory replaces a destination symlink instead of following it', asy
   }
 });
 
+test('dry-run restore leaves local files unchanged', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-sync-dry-'));
+  const prevHome = process.env.HOME;
+  const prevUserProfile = process.env.USERPROFILE;
+  const repoRel = path.join('.tmp-vpr-sync-test', `dry-${process.pid}`, 'configs', 'testrc');
+  const repoFile = path.join(projectRoot(), repoRel);
+  try {
+    const home = path.join(root, 'home');
+    fs.mkdirSync(home, { recursive: true });
+    fs.mkdirSync(path.dirname(repoFile), { recursive: true });
+    process.env.HOME = home;
+    process.env.USERPROFILE = home;
+    const localFile = path.join(home, '.testrc');
+    fs.writeFileSync(localFile, 'local\n');
+    fs.writeFileSync(repoFile, 'repo\n');
+    await runConfigSync({
+      platform: 'macos',
+      direction: '2',
+      fromDispatch: true,
+      dryRun: true,
+      items: [{ local: '~/.testrc', repo: repoRel, backup: false }],
+    });
+    assert.equal(fs.readFileSync(localFile, 'utf8'), 'local\n');
+  } finally {
+    if (prevHome === undefined) delete process.env.HOME;
+    else process.env.HOME = prevHome;
+    if (prevUserProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = prevUserProfile;
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(path.dirname(path.dirname(repoFile)), { recursive: true, force: true });
+  }
+});
+
+test('file restore stops when its backup fails', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-sync-file-bak-'));
+  const prevHome = process.env.HOME;
+  const prevUserProfile = process.env.USERPROFILE;
+  const repoRel = path.join('.tmp-vpr-sync-test', `filebak-${process.pid}`, 'configs', 'testrc');
+  const repoFile = path.join(projectRoot(), repoRel);
+  try {
+    const home = path.join(root, 'home');
+    fs.mkdirSync(home, { recursive: true });
+    fs.mkdirSync(path.dirname(repoFile), { recursive: true });
+    process.env.HOME = home;
+    process.env.USERPROFILE = home;
+    const localFile = path.join(home, '.testrc');
+    fs.writeFileSync(localFile, 'local\n');
+    fs.writeFileSync(repoFile, 'repo\n');
+    fs.writeFileSync(path.join(home, '.backup'), 'not-a-dir\n');
+    await assert.rejects(() =>
+      runConfigSync({
+        platform: 'macos',
+        direction: '2',
+        fromDispatch: true,
+        items: [{ local: '~/.testrc', repo: repoRel, backup: true }],
+      }),
+    );
+    assert.equal(fs.readFileSync(localFile, 'utf8'), 'local\n');
+  } finally {
+    if (prevHome === undefined) delete process.env.HOME;
+    else process.env.HOME = prevHome;
+    if (prevUserProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = prevUserProfile;
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(path.dirname(path.dirname(repoFile)), { recursive: true, force: true });
+  }
+});
+
 test('directory restore stops when its backup fails', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-sync-bak-'));
   const prevHome = process.env.HOME;

@@ -2,10 +2,11 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { error, note, success, warn } from '../core/log.js';
-import { detectPlatform } from '../core/platform.js';
+import { checkoutHasTrackedChanges } from '../core/git.js';
 import { expandPath, formatLocalDisplay, homeDir, projectRoot } from '../core/paths.js';
-import { findBrewBinary, staleBrewRuntimeFiles } from '../pm/brew/mirror.js';
+import { brewMirrorConfigFile, findBrewBinary, staleBrewRuntimeFiles } from '../pm/brew/mirror.js';
 import { staleScoopRuntimeFiles } from '../pm/scoop/deploy.js';
+import { mirrorIdByPrefix, readActiveScoopMirrorPrefix } from '../pm/scoop/mirror.js';
 import { checkGithubAccelGenerated } from '../generate/github-accel.js';
 import { checkBrewMirrorGenerated } from '../generate/brew-mirror.js';
 import { readSkillLock, skillLockLocal } from './skills.js';
@@ -21,11 +22,29 @@ function commandPath(name) {
     .find(Boolean);
 }
 
-function cliTarget() {
-  const dir = process.env.USE_BIN_DIR?.trim()
+function binDir() {
+  return process.env.USE_BIN_DIR?.trim()
     ? path.resolve(process.env.USE_BIN_DIR.trim())
     : path.join(homeDir(), '.local', 'bin');
-  return path.join(dir, process.platform === 'win32' ? 'use.cmd' : 'use');
+}
+
+function cliTarget() {
+  return path.join(binDir(), process.platform === 'win32' ? 'use.cmd' : 'use');
+}
+
+function pathHasBinDir() {
+  const want = path.resolve(binDir());
+  return (process.env.PATH || '')
+    .split(path.delimiter)
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .some((entry) => {
+      try {
+        return path.resolve(entry) === want;
+      } catch {
+        return false;
+      }
+    });
 }
 
 function cliMapped(root) {
@@ -48,6 +67,13 @@ function cliMapped(root) {
   }
 }
 
+function brewMirrorId() {
+  const file = brewMirrorConfigFile();
+  if (!fs.existsSync(file)) return '';
+  const match = fs.readFileSync(file, 'utf8').match(/^export USE_HOMEBREW_MIRROR=(.+)$/m);
+  return match ? match[1].trim() : '';
+}
+
 export function runDoctorCommand(platform) {
   const root = projectRoot();
   let failed = 0;
@@ -60,28 +86,41 @@ export function runDoctorCommand(platform) {
   if (major >= 18) note(`Node ${process.version}`);
   else fail(`Node ${process.version}，需要 >= 18`);
 
-  if (detectPlatform() === platform) note(`平台 ${platform}`);
-  else fail(`平台不受支持：${process.platform}`);
+  if (platform) note(`平台 ${platform}`);
+  else warn(`平台 ${process.platform}：跳过包管理器与 runtime 检查`);
 
   note(`仓库 ${formatLocalDisplay(root)}`);
+
+  if (checkoutHasTrackedChanges(root)) warn('仓库有未提交改动；repo-update 会拒绝 hard reset');
+  else note('仓库工作区干净');
 
   if (platform === 'macos') {
     const brew = findBrewBinary();
     if (brew) note(`Homebrew ${brew}`);
     else fail('未找到 Homebrew，可执行 use pm');
-  } else {
+    const mirror = brewMirrorId();
+    if (mirror) note(`Homebrew 镜像 ${mirror}`);
+    else warn('未找到 Homebrew 镜像配置，可执行 use pm');
+  } else if (platform === 'windows') {
     const scoop = commandPath('scoop');
     if (scoop) note(`Scoop ${scoop}`);
     else fail('未找到 Scoop，可执行 use pm');
+    const prefix = readActiveScoopMirrorPrefix();
+    note(`Scoop 镜像 ${mirrorIdByPrefix(prefix) || prefix || 'official'}`);
   }
 
   const mapped = cliMapped(root);
   if (mapped.ok) note(`use 命令 ${mapped.detail}`);
-  else warn(`use 命令未就绪：${mapped.detail}。可执行 use register`);
+  else fail(`use 命令未就绪：${mapped.detail}。可执行 use register`);
 
-  const stale = platform === 'macos' ? staleBrewRuntimeFiles(root) : staleScoopRuntimeFiles(root);
-  if (stale.length === 0) note('runtime helper 已是当前仓库版本');
-  else warn(`${stale.length} 个 runtime helper 过期，可执行 use pm`);
+  if (pathHasBinDir()) note(`PATH 含 ${formatLocalDisplay(binDir())}`);
+  else warn(`PATH 未含 ${formatLocalDisplay(binDir())}`);
+
+  if (platform === 'macos' || platform === 'windows') {
+    const stale = platform === 'macos' ? staleBrewRuntimeFiles(root) : staleScoopRuntimeFiles(root);
+    if (stale.length === 0) note('runtime helper 已是当前仓库版本');
+    else warn(`${stale.length} 个 runtime helper 过期，可执行 use pm`);
+  }
 
   try {
     readSkillLock(expandPath(skillLockLocal()));

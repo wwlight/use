@@ -1,6 +1,6 @@
 /**
  * Restore installed packages from repository artifacts.
- * Shared by vpr init (any profile) and vpr setup (full).
+ * Shared by use init (any profile) and use setup (full).
  */
 import fs from 'node:fs';
 import path from 'node:path';

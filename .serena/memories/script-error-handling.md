@@ -23,7 +23,7 @@
 
 ### `runtime/scoop/bootstrap/utils.ps1`
 
-`Write-ErrorAndExit` 使用 `exit 1`。这些脚本由 `vpr pm` 以 `-File` 调用，与 `install.ps1` 的 iex 约定分开。
+`Write-ErrorAndExit` 使用 `exit 1`。这些脚本由 `use pm` 以 `-File` 调用，与 `install.ps1` 的 iex 约定分开。
 
 Scoop 安装失败、安装后仍找不到 `scoop` 时，走硬失败。见 `runtime/scoop/bootstrap/entry.ps1`。
 
@@ -44,8 +44,8 @@ Scoop 安装失败、安装后仍找不到 `scoop` 时，走硬失败。见 `run
 ### `src/core/git.js` 与 `src/commands/windows-extras.js`
 
 - `git clone` / `fetch` 通过 `runGitAsync` 看结果，失败抛错。
-- `vpr clink`：Scoop 安装失败硬失败；注册脚本或启用 autorun 失败时 warn。
-- `vpr git-extras`：安装命令失败时 warn；最后用 `git extras --help` 校验，失败则抛错。
+- `use clink`：Scoop 安装失败硬失败；注册脚本或启用 autorun 失败时 warn。
+- `use git-extras`：安装命令失败时 warn；最后用 `git extras --help` 校验，失败则抛错。
 
 ### `src/core/log.js`
 

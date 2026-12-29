@@ -72,6 +72,14 @@ function lastStderrLine(text) {
   return lines[lines.length - 1].trim();
 }
 
+/** True when tracked files in `dir` have uncommitted changes. */
+export function checkoutHasTrackedChanges(dir) {
+  const result = spawnSync('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=no'], {
+    encoding: 'utf8',
+  });
+  if (result.status !== 0) return false;
+  return Boolean((result.stdout || '').trim());
+}
 /** Async git exec (spinner-friendly; does not block the event loop). Resolves {ok, message, stdout}. */
 export function runGitAsync(cwd, args, timeoutMs = GIT_HARD_CAP_MS) {
   return new Promise((resolve) => {

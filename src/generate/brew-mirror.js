@@ -88,7 +88,7 @@ export function checkBrewMirrorGenerated(root = projectRoot()) {
   if (normalizeEol(currentCatalog) !== normalizeEol(expectedCatalog)) {
     return {
       ok: false,
-      reason: 'Generated brew mirror catalog is stale; run: vpr generate brew-mirror',
+      reason: 'Generated brew mirror catalog is stale; run: use generate brew-mirror',
     };
   }
   return { ok: true };

@@ -100,41 +100,40 @@ $env:USE_PROFILE='full'; $env:USE_ACCEL='ghproxy-net'; irm https://ghproxy.net/h
 
 ## 通用命令
 
-安装完成后，任意目录可执行 `use <命令>`。入口默认写到 `~/.local/bin`。在仓库里执行 `vpr register` 即可注册或改绑到当前检出。管道安装可用 `USE_HOME` 指定克隆目录。
-
-仓库内也可继续用 `vpr <命令>`。
+安装完成后，任意目录可执行 `use <命令>`。入口默认写到 `~/.local/bin`。在仓库里执行 `use register` 即可注册或改绑到当前检出。管道安装可用 `USE_HOME` 指定克隆目录。
 
 ```sh
-vpr register                      # 注册 use 到 PATH，绑到当前检出
-vpr doctor                        # 检查 Node、包管理器、CLI 映射与生成物
-vpr pm                            # 安装包管理器（brew / scoop），交互选镜像
-vpr init                          # 初始化
-vpr init -- lite                  # 尝鲜版
-vpr init -- full                  # 完整版
-vpr backup                        # 备份已装软件到仓库
-vpr setup                         # 从仓库恢复完整软件清单
-vpr sync                          # 交互选择同步方向
-vpr sync backup                   # 备份配置 → 仓库
-vpr sync restore                  # 恢复配置 → 本地
-vpr zsh-plugin                    # 安装/更新 zsh 插件
-vpr skills                        # 删除锁外的全局 skill，再执行 skills update -g
-vpr git-setup                     # Git 全局配置
+use register                      # 注册 use 到 PATH，绑到当前检出
+use doctor                        # 检查 Node、包管理器、CLI 映射与生成物
+use pm                            # 安装包管理器（brew / scoop），交互选镜像
+use init                          # 初始化
+use init -- lite                  # 尝鲜版
+use init -- full                  # 完整版
+use backup                        # 备份已装软件到仓库
+use setup                         # 从仓库恢复完整软件清单
+use sync                          # 交互选择同步方向
+use sync backup                   # 备份配置 → 仓库
+use sync restore                  # 恢复配置 → 本地
+use sync restore --dry-run        # 只列出将改文件，不写入
+use zsh-plugin                    # 安装/更新 zsh 插件
+use skills                        # 删除锁外的全局 skill，再执行 skills update -g
+use git-setup                     # Git 全局配置
 ```
 
 ### 其他命令
 
 > [!NOTE]
-> `vpr generate` 只更新仓库内派生文件；运行时文件需再执行 `vpr sync restore`（或 `vpr pm`）部署到本地
+> `use generate` 只更新仓库内派生文件；运行时文件需再执行 `use sync restore`（或 `use pm`）部署到本地
 
 ```sh
-vpr generate                      # 交互选择要生成的产物（改 manifest 后执行）
-vpr generate all                  # 生成全部产物
-vpr generate github-accel         # 更新 GitHub 加速配置与 README
-vpr generate brew-mirror          # 更新 Homebrew 镜像目录 mirrors.tsv
-vpr test                          # 运行项目检查
-vpr fmt                           # 按 .oxfmtrc.json 格式化
+use generate                      # 交互选择要生成的产物（改 manifest 后执行）
+use generate all                  # 生成全部产物
+use generate github-accel         # 更新 GitHub 加速配置与 README
+use generate brew-mirror          # 更新 Homebrew 镜像目录 mirrors.tsv
+pnpm test                         # 运行项目检查
+vp fmt                            # 按 .oxfmtrc.json 格式化
 vp hooks enable                   # 生成 .vite-hooks/_
-vpr repo-update [dir]             # 把已有检出重置为 origin/main
+use repo-update [dir]             # 工作区干净时把检出重置为 origin/main
 ```
 
 > [!TIP]
@@ -153,12 +152,12 @@ Get-ChildItem runtime,configs -Recurse -Include *.ps1,*.psm1 | Unblock-File
 .
 ├── install.sh / install.ps1      # 一键安装（拉仓库 → Node CLI → 注册 use）
 ├── bin/use.js                    # PATH 入口；安装后映射到当前检出
-├── package.json                  # vpr / npm → src/cli.js
+├── package.json                  # use / npm → src/cli.js
 ├── manifests/                    # SSOT：镜像、Brewfile/Scoop 备份路径、sync 清单
 │   ├── common.json
 │   ├── macos.json
 │   └── windows.json
-├── configs/                      # 用户配置（vpr sync 源）
+├── configs/                      # 用户配置（use sync 源）
 │   ├── common/                   # 跨平台公共配置
 │   ├── macos/                    # macOS + brew 备份 / mirrors.tsv
 │   └── windows/                  # Windows + scoop 备份 / shell 扩展
@@ -190,15 +189,15 @@ Get-ChildItem runtime,configs -Recurse -Include *.ps1,*.psm1 | Unblock-File
 ## macos
 
 ```sh
-vpr pm                            # 安装 brew，交互选镜像
-vpr pm -- ustc                    # 中科大镜像
-vpr pm -- tuna                    # 清华镜像
-vpr pm -- official                # 官方源
-vpr init                          # 初始化
-vpr init -- lite                  # 尝鲜版（Brewfile.lite）
-vpr init -- full                  # 完整版（Brewfile）
-vpr backup                        # 导出 Brewfile，并生成 Brewfile.lite
-vpr setup                         # 从 Brewfile 恢复完整软件清单
+use pm                            # 安装 brew，交互选镜像
+use pm -- ustc                    # 中科大镜像
+use pm -- tuna                    # 清华镜像
+use pm -- official                # 官方源
+use init                          # 初始化
+use init -- lite                  # 尝鲜版（Brewfile.lite）
+use init -- full                  # 完整版（Brewfile）
+use backup                        # 导出 Brewfile，并生成 Brewfile.lite
+use setup                         # 从 Brewfile 恢复完整软件清单
 ```
 
 初始化后可用独立命令切换镜像（读取本地 `~/.config/homebrew/mirrors.tsv`）：
@@ -224,7 +223,7 @@ configs/macos/
 └── utils.zsh                     # zsh 自定义函数
 ```
 
-本机 brew 镜像运行时（由 `vpr pm / sync` 部署）：
+本机 brew 镜像运行时（由 `use pm / sync` 部署）：
 
 ```text
 ~/.config/homebrew/
@@ -242,25 +241,25 @@ configs/macos/
 
 <!-- BEGIN GENERATED GITHUB ACCEL WINDOWS PM -->
 ```sh
-vpr pm                            # 安装 scoop，交互选加速镜像
-vpr pm -- ghproxy                 # gh-proxy.com 加速镜像
-vpr pm -- ghproxy-net             # ghproxy.net 加速镜像
-vpr pm -- official                # 官方源
-vpr init                          # 初始化（会启用已选加速）
-vpr init -- lite                  # 尝鲜版
-vpr init -- full                  # 完整版
+use pm                            # 安装 scoop，交互选加速镜像
+use pm -- ghproxy                 # gh-proxy.com 加速镜像
+use pm -- ghproxy-net             # ghproxy.net 加速镜像
+use pm -- official                # 官方源
+use init                          # 初始化（会启用已选加速）
+use init -- lite                  # 尝鲜版
+use init -- full                  # 完整版
 ```
 <!-- END GENERATED GITHUB ACCEL WINDOWS PM -->
 
 > [!NOTE]
-> `vpr pm` / `vpr init` 会配置 GitHub URL 镜像与 aria2 多线程下载。
+> `use pm` / `use init` 会配置 GitHub URL 镜像与 aria2 多线程下载。
 
 ### windows 专属命令
 
 ```sh
-vpr zsh                           # 安装 zsh 到 git
-vpr git-extras                    # 安装 git-extras
-vpr clink                         # 安装 clink 插件（cmd 扩展）
+use zsh                           # 安装 zsh 到 git
+use git-extras                    # 安装 git-extras
+use clink                         # 安装 clink 插件（cmd 扩展）
 ```
 
 ```text
@@ -327,7 +326,7 @@ scoop hold clink                  # 禁止更新
 ```text
 configs/common/
 ├── .zshrc_core                   # macos / windows 公共核心 zsh
-├── _eza                          # eza zsh 补全（Windows：vpr sync restore；mac：brew 自带）
+├── _eza                          # eza zsh 补全（Windows：use sync restore；mac：brew 自带）
 ├── aliases.zsh                   # 公共别名
 ├── github-accel.zsh              # GitHub 加速函数（生成，只恢复）
 ├── mihomo.yaml                   # Mihomo 配置

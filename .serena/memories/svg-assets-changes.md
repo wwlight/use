@@ -10,6 +10,7 @@
 
 ## assets/dispatch-flow.svg
 
+- 副标题与分发入口改为 `use <task>`
 - 添加 Google Fonts 引入 (JetBrains Mono)
 - `pm → brew-install` 块加宽 10 (160→170)
 - `pm → scoop-install` 块加宽 10 (160→170)

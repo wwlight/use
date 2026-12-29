@@ -36,7 +36,7 @@ async function resolveProfile(args, platform) {
   }
   // curl|bash leaves stdin non-TTY; menu still works via /dev/tty.
   if (!canOpenTerminal({ allowWindowsConsole: true })) {
-    throw new Error('Pass an argument in non-interactive environments (example: vpr init -- lite)');
+    throw new Error('Pass an argument in non-interactive environments (example: use init -- lite)');
   }
   const message =
     platform === 'macos'

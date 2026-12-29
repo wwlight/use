@@ -154,14 +154,14 @@ function windowsPmDocs(mirrors) {
   const shown = mirrors.slice(0, README_MAX_MIRRORS);
   const width = 34;
   const lines = [
-    `${padComment('vpr pm', width)}# 安装 scoop，交互选加速镜像`,
+    `${padComment('use pm', width)}# 安装 scoop，交互选加速镜像`,
     ...shown.map(
-      ({ id, prefix }) => `${padComment(`vpr pm -- ${id}`, width)}# ${hostLabel(prefix)} 加速镜像`,
+      ({ id, prefix }) => `${padComment(`use pm -- ${id}`, width)}# ${hostLabel(prefix)} 加速镜像`,
     ),
-    `${padComment('vpr pm -- official', width)}# 官方源`,
-    `${padComment('vpr init', width)}# 初始化（会启用已选加速）`,
-    `${padComment('vpr init -- lite', width)}# 尝鲜版`,
-    `${padComment('vpr init -- full', width)}# 完整版`,
+    `${padComment('use pm -- official', width)}# 官方源`,
+    `${padComment('use init', width)}# 初始化（会启用已选加速）`,
+    `${padComment('use init -- lite', width)}# 尝鲜版`,
+    `${padComment('use init -- full', width)}# 完整版`,
   ];
   return codeBlock('sh', lines.join('\n'));
 }
@@ -275,7 +275,7 @@ export function checkGithubAccelGenerated(root = projectRoot()) {
   if (changed.some(Boolean)) {
     return {
       ok: false,
-      reason: 'Generated GitHub acceleration content is stale; run: vpr generate github-accel',
+      reason: 'Generated GitHub acceleration content is stale; run: use generate github-accel',
     };
   }
   return { ok: true };

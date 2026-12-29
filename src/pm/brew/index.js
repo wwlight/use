@@ -42,7 +42,7 @@ async function resolveBrewMirror(args) {
   }
   // curl|bash leaves stdin non-TTY; menu still works via /dev/tty.
   if (!canOpenTerminal({ allowWindowsConsole: true })) {
-    throw new Error('Pass an argument in non-interactive environments (example: vpr pm -- ustc)');
+    throw new Error('Pass an argument in non-interactive environments (example: use pm -- ustc)');
   }
   try {
     const mirrors = loadManifest('macos').brewMirrors ?? {};
@@ -147,7 +147,7 @@ function disableBrewAnalytics(brew, env) {
 /** Apply the active mirror env and run the real brew binary. */
 export function runBrew(args, cwd = projectRoot()) {
   const brew = findBrewBinary();
-  if (!brew) throw new Error('brew not found; run vpr pm first');
+  if (!brew) throw new Error('brew not found; run use pm first');
   const mirrorId = activeBrewMirrorId();
   const env = { ...(mirrorId && hasMirror(mirrorId) ? brewMirrorEnv(mirrorId) : process.env) };
   env.HOMEBREW_NO_AUTO_UPDATE = '1';

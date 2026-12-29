@@ -21,9 +21,9 @@ describe('manifest', () => {
     assert.equal(profileLabel('lite', common), '尝鲜版');
     assert.equal(profileLabel('full', common), '完整版');
     const initUsage = formatInitUsage(common);
-    assert.match(initUsage, /vpr init \[lite\|full\]/);
-    assert.match(initUsage, /vpr init -- lite/);
-    assert.match(initUsage, /vpr init -- full/);
+    assert.match(initUsage, /use init \[lite\|full\]/);
+    assert.match(initUsage, /use init -- lite/);
+    assert.match(initUsage, /use init -- full/);
   });
   it('resolves profile artifacts', () => {
     assert.equal(resolveProfileArtifact('macos', 'lite'), macos.brewfileLite);
@@ -38,10 +38,10 @@ describe('manifest', () => {
     assert.equal(hasMirror('tuna', macos), true);
     assert.equal(hasMirror('nope', macos), false);
     const pmUsage = formatPmUsage(macos);
-    assert.match(pmUsage, /vpr pm \[ustc\|tuna\|official\]/);
-    assert.match(pmUsage, /vpr pm -- ustc/);
-    assert.match(pmUsage, /vpr pm -- tuna/);
-    assert.match(pmUsage, /vpr pm -- official/);
+    assert.match(pmUsage, /use pm \[ustc\|tuna\|official\]/);
+    assert.match(pmUsage, /use pm -- ustc/);
+    assert.match(pmUsage, /use pm -- tuna/);
+    assert.match(pmUsage, /use pm -- official/);
     assert.match(pmUsage, /中科大镜像/);
     assert.equal(macos.brewMirrorCatalog, 'configs/macos/brew/mirrors.tsv');
     assert.ok(Array.isArray(macos.brewLiteItems) && macos.brewLiteItems.length > 0);

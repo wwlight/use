@@ -70,4 +70,21 @@ describe('repo-update', () => {
       cleanup(root);
     }
   });
+
+  it('refuses to reset a checkout with uncommitted tracked changes', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-repo-update-dirty-'));
+    try {
+      const { url } = makeUseRepo(root);
+      const checkout = path.join(root, 'checkout');
+      git(root, ['clone', url, checkout]);
+      fs.writeFileSync(path.join(checkout, 'app.txt'), 'dirty\n');
+      await assert.rejects(() => runRepoUpdateCommand(checkout), /uncommitted changes/);
+      assert.equal(
+        normalizeEol(fs.readFileSync(path.join(checkout, 'app.txt'), 'utf8')),
+        'dirty\n',
+      );
+    } finally {
+      cleanup(root);
+    }
+  });
 });

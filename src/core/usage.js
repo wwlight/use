@@ -1,19 +1,19 @@
 import { loadManifest } from './manifest.js';
 /**
- * Render "Usage: vpr <cmd> [<a>|<b>|...]" plus an aligned choice list and
+ * Render "Usage: use <cmd> [<a>|<b>|...]" plus an aligned choice list and
  * examples. choices: [{ id, label }].
  */
 export function formatChoiceUsage(cmd, choices) {
   const keys = choices.map((c) => c.id);
   const pad = Math.max(0, ...keys.map((k) => k.length));
   return [
-    `Usage: vpr ${cmd} [${keys.join('|')}]`,
+    `Usage: use ${cmd} [${keys.join('|')}]`,
     '',
     ...choices.map((c) => `  ${c.id.padEnd(pad)}  ${c.label}`),
     '',
     'Examples:',
-    '  ' + `vpr ${cmd}`,
-    ...keys.map((k) => `  vpr ${cmd} -- ${k}`),
+    '  ' + `use ${cmd}`,
+    ...keys.map((k) => `  use ${cmd} -- ${k}`),
   ].join('\n');
 }
 export function formatInitUsage(common = loadManifest('common')) {
@@ -32,16 +32,17 @@ export function formatPmUsage(macos = loadManifest('macos')) {
 }
 export function formatSyncUsage() {
   return [
-    'Usage: vpr sync [1|2|backup|restore]',
+    'Usage: use sync [1|2|backup|restore] [--dry-run]',
     '',
     '  1 / backup   Back up configuration -> repository',
     '  2 / restore  Restore configuration -> local machine',
     '',
     'Examples:',
-    '  vpr sync',
-    '  vpr sync backup',
-    '  vpr sync restore',
-    '  vpr sync -- 1',
-    '  vpr sync -- 2',
+    '  use sync',
+    '  use sync backup',
+    '  use sync restore',
+    '  use sync restore --dry-run',
+    '  use sync -- 1',
+    '  use sync -- 2',
   ].join('\n');
 }

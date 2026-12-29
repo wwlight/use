@@ -11,13 +11,13 @@ const LOCK_REPO = 'configs/common/agents/skill-lock.json';
 
 export function formatSkillsUsage() {
   return [
-    'Usage: vpr skills',
+    'Usage: use skills',
     '',
     'Remove ~/.agents/skills directories that are not in the lock,',
     'then update global skills with `skills update -g -y`.',
     '',
     'Examples:',
-    '  vpr skills',
+    '  use skills',
   ].join('\n');
 }
 

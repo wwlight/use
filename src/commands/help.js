@@ -27,7 +27,7 @@ use — 管理个人开发环境
   use init [-- lite|full]
   use backup
   use setup
-  use sync [backup|restore]
+  use sync [backup|restore] [--dry-run]
   use zsh-plugin
   use skills
   use git-setup
@@ -42,12 +42,12 @@ use — 管理个人开发环境
   init           初始化：软件、插件、配置、Git
   backup         备份已装软件到仓库
   setup          从仓库恢复完整软件清单
-  sync           同步配置；backup 写入仓库，restore 写回本机
+  sync           同步配置；先列出计划。backup 写入仓库，restore 写回本机
   zsh-plugin     安装或更新 zsh 插件
   skills         按锁文件整理全局 skills
   git-setup      写入 Git 全局配置
   generate       按 manifests 重新生成派生文件
-  repo-update    把已有检出重置为 origin/main
+  repo-update    工作区干净时把检出重置为 origin/main
   register       把 use 注册到 PATH，并绑到当前检出
   doctor         检查 Node、包管理器、CLI 映射与生成物${windowsCommands}
   help           显示帮助

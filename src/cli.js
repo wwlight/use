@@ -1,5 +1,10 @@
 import { error, handleFatalError } from './core/log.js';
-import { markCliInteractive, requirePlatform, stripArgSeparator } from './core/platform.js';
+import {
+  detectPlatform,
+  markCliInteractive,
+  requirePlatform,
+  stripArgSeparator,
+} from './core/platform.js';
 import { runBackupCommand } from './commands/backup.js';
 import { runGitSetupCommand } from './commands/git-setup.js';
 import { runInitCommand } from './commands/init.js';
@@ -58,18 +63,19 @@ const COMMANDS = {
     run: (_platform, args) => runRepoUpdateCommand(args[0]),
   },
   register: {
-    platforms: ['macos', 'windows'],
+    needsPlatform: false,
     run: () => runRegisterCommand(),
   },
   doctor: {
-    platforms: ['macos', 'windows'],
+    needsPlatform: false,
     run: (platform) => runDoctorCommand(platform),
   },
 };
 const ALL = Object.keys(COMMANDS);
 async function runTask(task, args) {
-  const platform = requirePlatform();
   const cmd = COMMANDS[task];
+  if (cmd.needsPlatform === false) return cmd.run(detectPlatform(), args);
+  const platform = requirePlatform();
   if (!cmd.platforms.includes(platform)) {
     error(`${task} supports ${cmd.platforms.join(' / ')} only`);
     return 1;

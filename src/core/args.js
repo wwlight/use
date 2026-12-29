@@ -4,6 +4,9 @@ export function stripDashArgs(args = []) {
 export function isHelpFlag(args = []) {
   return args.some((arg) => ['-h', '--help', 'help'].includes(arg));
 }
+export function hasFlag(args = [], ...names) {
+  return args.some((arg) => names.includes(arg));
+}
 /** First positional value; a leading `--name` is stripped to `name`. */
 export function firstValueArg(args = []) {
   const clean = stripDashArgs(args);

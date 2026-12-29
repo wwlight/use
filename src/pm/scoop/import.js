@@ -83,7 +83,7 @@ export async function restoreScoopPackages(root = projectRoot(), profile = '') {
   process.env.SCOOP = process.env.SCOOP || scoopDir;
 
   if (!scoopAvailable()) {
-    throw new Error('Scoop is not installed. Run: vpr pm');
+    throw new Error('Scoop is not installed. Run: use pm');
   }
 
   const backupPath = resolveBackupPath(root, profile);

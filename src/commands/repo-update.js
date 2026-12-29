@@ -1,5 +1,5 @@
 /**
- * `vpr repo-update` — update an existing checkout of this repository in place.
+ * `use repo-update` — update an existing checkout of this repository in place.
  *
  * The installers keep the initial fetch (no repo yet -> no CLI to run), but
  * delegate the update/heal path here so the mirror-fallback + reset logic is
@@ -10,7 +10,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { success, warn } from '../core/log.js';
 import { loadManifest } from '../core/manifest.js';
-import { githubRepoCandidates, runGitAsync, stripGithubAccelPrefix } from '../core/git.js';
+import {
+  checkoutHasTrackedChanges,
+  githubRepoCandidates,
+  runGitAsync,
+  stripGithubAccelPrefix,
+} from '../core/git.js';
 import { runWithSpinner } from '../core/spinner.js';
 
 export function repoUrl() {
@@ -73,6 +78,9 @@ export async function runRepoUpdateCommand(targetDir = process.cwd()) {
   if (!fs.existsSync(abs)) throw new Error(`Checkout not found: ${abs}`);
   if (!convertToGitRepo(abs)) {
     throw new Error(`Failed to convert ${abs} to a git checkout`);
+  }
+  if (checkoutHasTrackedChanges(abs)) {
+    throw new Error('Checkout has uncommitted changes; commit or stash them before repo-update');
   }
   if (!(await fetchOriginMain(abs))) {
     throw new Error('Failed to fetch remote repository');

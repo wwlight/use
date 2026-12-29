@@ -254,7 +254,7 @@ async function loadMenuModule() {
       return import(pathToFileURL(candidate).href);
     }
   }
-  throw new Error('menu-select.js not found next to mirror/cli.js (re-run vpr pm / sync)');
+  throw new Error('menu-select.js not found next to mirror/cli.js (re-run use pm / sync)');
 }
 async function loadUrlModule() {
   const candidates = [path.join(here, 'lib', 'mirror-url.js')];
@@ -273,7 +273,7 @@ async function loadUrlModule() {
       return import(pathToFileURL(candidate).href);
     }
   }
-  throw new Error('mirror-url.js not found next to mirror/cli.js (re-run vpr pm / sync)');
+  throw new Error('mirror-url.js not found next to mirror/cli.js (re-run use pm / sync)');
 }
 async function runMenuCli(args) {
   const message = args[0];

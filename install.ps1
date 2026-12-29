@@ -640,6 +640,10 @@ function Update-UseRepository {
       }
       continue
     }
+    $dirty = git -C $Target status --porcelain --untracked-files=no
+    if (-not [string]::IsNullOrWhiteSpace($dirty)) {
+      Write-ErrorAndExit 'Checkout has uncommitted changes; commit or stash them before update'
+    }
     git -C $Target reset --hard origin/main 1>$null 2>$null
     if ($LASTEXITCODE -ne 0) { Write-ErrorAndExit 'Failed to reset local repository' }
     Write-Success 'Repository synced with origin/main'

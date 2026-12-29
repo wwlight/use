@@ -100,7 +100,7 @@ export async function resolveScoopMirror(args = []) {
   if (!interactive) {
     console.log(formatScoopPmUsage());
     throw new Error(
-      'Pass an argument in non-interactive environments (example: vpr pm -- official)',
+      'Pass an argument in non-interactive environments (example: use pm -- official)',
     );
   }
 

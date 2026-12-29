@@ -1,6 +1,6 @@
 import { canceled, error, step, warn } from '../core/log.js';
 import { markCliInteractive } from '../core/platform.js';
-import { isHelpFlag, stripDashArgs } from '../core/args.js';
+import { hasFlag, isHelpFlag, stripDashArgs } from '../core/args.js';
 import { formatSyncUsage } from '../core/usage.js';
 import {
   SYNC_DIRECTION_EXAMPLE,
@@ -17,10 +17,17 @@ import { staleScoopRuntimeFiles } from '../pm/scoop/deploy.js';
 function warnStaleRuntime(platform) {
   const stale = platform === 'macos' ? staleBrewRuntimeFiles() : staleScoopRuntimeFiles();
   if (stale.length === 0) return;
-  warn(`${stale.length} runtime helper(s) changed in the repo; re-run "vpr pm" to redeploy`);
+  warn(`${stale.length} runtime helper(s) changed in the repo; re-run "use pm" to redeploy`);
+}
+function syncArgs(args) {
+  const meaningful = stripDashArgs(args);
+  return {
+    dryRun: hasFlag(meaningful, '--dry-run', '-n'),
+    rest: meaningful.filter((arg) => arg !== '--dry-run' && arg !== '-n'),
+  };
 }
 function parseSyncDirection(args) {
-  const meaningful = stripDashArgs(args);
+  const meaningful = syncArgs(args).rest;
   if (meaningful.length === 0) return null;
   if (isHelpFlag(meaningful)) {
     return '__HELP__';
@@ -63,13 +70,14 @@ async function promptSyncDirection(args) {
 }
 export async function runSyncCommand(platform, args) {
   markCliInteractive();
+  const { dryRun } = syncArgs(args);
   if (process.env.SYNC_SELECT_ALL === '1') {
     const direction = parseSyncDirection(args) || '2';
     if (!isSyncDirection(direction)) {
       error('Invalid sync direction; use 1, 2, backup, or restore');
       return 1;
     }
-    await runConfigSync({ platform, direction, fromDispatch: true });
+    await runConfigSync({ platform, direction, fromDispatch: true, dryRun });
     return 0;
   }
   const direction = await promptSyncDirection(args);
@@ -102,7 +110,7 @@ export async function runSyncCommand(platform, args) {
       : `Restoring ${items.length} files locally...`;
   step(message);
   try {
-    await runConfigSync({ platform, direction, fromDispatch: true, items });
+    await runConfigSync({ platform, direction, fromDispatch: true, items, dryRun });
     warnStaleRuntime(platform);
     return 0;
   } catch (err) {

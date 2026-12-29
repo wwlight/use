@@ -30,7 +30,7 @@ async function loadMenuModule() {
       return import(pathToFileURL(candidate).href);
     }
   }
-  throw new Error('menu-select.js not found (re-run vpr pm / sync)');
+  throw new Error('menu-select.js not found (re-run use pm / sync)');
 }
 
 function loadCatalogRows(catalogPath) {
