@@ -77,7 +77,9 @@ export function checkoutHasTrackedChanges(dir) {
   const result = spawnSync('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=no'], {
     encoding: 'utf8',
   });
-  if (result.status !== 0) return false;
+  if (result.status !== 0) {
+    throw new Error(`Could not read git status in ${dir}`);
+  }
   return Boolean((result.stdout || '').trim());
 }
 /** Async git exec (spinner-friendly; does not block the event loop). Resolves {ok, message, stdout}. */

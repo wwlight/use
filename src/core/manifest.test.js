@@ -18,8 +18,8 @@ describe('manifest', () => {
     assert.equal(hasProfile('lite', common), true);
     assert.equal(hasProfile('full', common), true);
     assert.equal(hasProfile('nope', common), false);
-    assert.equal(profileLabel('lite', common), '尝鲜版');
-    assert.equal(profileLabel('full', common), '完整版');
+    assert.equal(profileLabel('lite', common), 'Lite');
+    assert.equal(profileLabel('full', common), 'Full');
     const initUsage = formatInitUsage(common);
     assert.match(initUsage, /use init \[lite\|full\]/);
     assert.match(initUsage, /use init -- lite/);
@@ -42,7 +42,7 @@ describe('manifest', () => {
     assert.match(pmUsage, /use pm -- ustc/);
     assert.match(pmUsage, /use pm -- tuna/);
     assert.match(pmUsage, /use pm -- official/);
-    assert.match(pmUsage, /中科大镜像/);
+    assert.match(pmUsage, /USTC mirror/);
     assert.equal(macos.brewMirrorCatalog, 'configs/macos/brew/mirrors.tsv');
     assert.ok(Array.isArray(macos.brewLiteItems) && macos.brewLiteItems.length > 0);
     assert.deepEqual(

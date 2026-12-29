@@ -133,7 +133,7 @@ function createMultiselect({ message, choices, input, output }) {
       choices.length > pageSize()
         ? `↑↓ Move (${cursor + 1}/${choices.length})  Space/x Toggle  i Invert  Enter Confirm  Esc/Ctrl+C Cancel`
         : '↑↓ Move  Space/x Toggle  i Invert  Enter Confirm  Esc/Ctrl+C Cancel';
-    const lines = ['', formatStepTitle(message), '', ...visible, '', nav];
+    const lines = ['', formatStepTitle(message, output), '', ...visible, '', nav];
     if (error) lines.push('', error);
     return `${lines.join('\n')}\n`;
   }
@@ -267,14 +267,15 @@ export async function runSyncSelectPrompt({ direction, rawLines, outPath }) {
     return rawLines;
   }
   const term = openTerminal({ allowWindowsConsole: true });
+  const defaultLines = items.filter((item) => item.selected).map((item) => item.line);
   if (!term) {
     if (process.env.SYNC_INTERACTIVE === '1') {
       throw new Error(
         'Could not open an interactive terminal; use SYNC_SELECT_ALL=1 to sync the default selection',
       );
     }
-    writeResult(rawLines, outPath);
-    return rawLines;
+    writeResult(defaultLines, outPath);
+    return defaultLines;
   }
   const title =
     direction === '1'
@@ -299,8 +300,8 @@ export async function runSyncSelectPrompt({ direction, rawLines, outPath }) {
     if (process.env.SYNC_INTERACTIVE === '1') {
       throw err;
     }
-    writeResult(rawLines, outPath);
-    return rawLines;
+    writeResult(defaultLines, outPath);
+    return defaultLines;
   } finally {
     term.close();
   }

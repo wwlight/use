@@ -20,11 +20,11 @@ describe('use cli', () => {
   it('prints help from any cwd', () => {
     const result = run(['help']);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /use — 管理个人开发环境/);
+    assert.match(result.stdout, /use — manage a personal development environment/);
     assert.match(result.stdout, /use sync/);
     assert.match(result.stdout, /--dry-run/);
     assert.match(result.stdout, /use doctor/);
-    assert.doesNotMatch(result.stdout, /说明：/);
+    assert.doesNotMatch(result.stdout, /Usage：/);
     if (process.platform === 'darwin') {
       assert.match(result.stdout, /ustc\|tuna\|official/);
       assert.doesNotMatch(result.stdout, /use clink/);
@@ -39,7 +39,7 @@ describe('use cli', () => {
   it('rejects unknown commands', () => {
     const result = run(['not-a-command']);
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /未知命令：not-a-command/);
+    assert.match(result.stderr, /Unknown command: not-a-command/);
   });
 
   it('install scripts register the PATH entry', () => {
@@ -72,7 +72,8 @@ describe('use cli', () => {
   it('doctor reports environment checks', () => {
     const result = run(['doctor']);
     assert.match(result.stderr, /Node /);
-    assert.match(result.stderr, /仓库 /);
+    assert.match(result.stderr, /Repository /);
+    assert.match(result.stderr, /doctor complete|doctor found/);
     assert.ok(result.status === 0 || result.status === 1);
   });
 });

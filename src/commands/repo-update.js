@@ -17,12 +17,17 @@ import {
   stripGithubAccelPrefix,
 } from '../core/git.js';
 import { runWithSpinner } from '../core/spinner.js';
+import { projectRoot } from '../core/paths.js';
 
 export function repoUrl() {
   const common = loadManifest('common');
   const url = String(common.repo || '').trim();
   if (!url) throw new Error('common manifest is missing repo');
   return url;
+}
+
+function isUseCheckout(targetDir) {
+  return fs.existsSync(path.join(targetDir, 'manifests', 'common.json'));
 }
 
 /** Convert a zip checkout (no .git) into a git repo tracking the canonical origin. */
@@ -73,9 +78,12 @@ function safeHost(url) {
  * Update the checkout at `targetDir` (default: project root) to origin/main.
  * Returns 0 on success. Non-git (zip) checkouts are healed into git first.
  */
-export async function runRepoUpdateCommand(targetDir = process.cwd()) {
-  const abs = path.resolve(targetDir);
+export async function runRepoUpdateCommand(targetDir = projectRoot()) {
+  const abs = path.resolve(targetDir || projectRoot());
   if (!fs.existsSync(abs)) throw new Error(`Checkout not found: ${abs}`);
+  if (!isUseCheckout(abs)) {
+    throw new Error(`Not a use checkout: ${abs}`);
+  }
   if (!convertToGitRepo(abs)) {
     throw new Error(`Failed to convert ${abs} to a git checkout`);
   }

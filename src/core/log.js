@@ -19,14 +19,23 @@ const MARK_ERROR = '■';
 /** All progress/result lines go to stderr; stdout stays free for command output. */
 const LOG_STREAM = process.stderr;
 
-/** Single mark-styling primitive: "{mark} {message}" wrapped in color. */
-function formatMark(mark, color, message) {
-  return `${color}${mark}${MARK_GAP}${message}${COLOR_RESET}`;
+function useColor(stream = LOG_STREAM) {
+  return Boolean(stream?.isTTY) && !process.env.NO_COLOR;
+}
+
+/** Color the mark only: "{mark} {message}". */
+function formatMark(mark, color, message, stream = LOG_STREAM) {
+  if (!useColor(stream)) return `${mark}${MARK_GAP}${message}`;
+  return `${color}${mark}${COLOR_RESET}${MARK_GAP}${message}`;
 }
 
 /** Styled section title (e.g. for menus that render their own frame). */
-export function formatStepTitle(message) {
-  return formatMark(MARK_STEP, COLOR_PURPLE, message);
+export function formatStepTitle(message, stream = LOG_STREAM) {
+  return formatMark(MARK_STEP, COLOR_PURPLE, message, stream);
+}
+
+export function colorsEnabled(stream = LOG_STREAM) {
+  return useColor(stream);
 }
 
 function writeLine(body) {
@@ -52,7 +61,7 @@ export function skip(message) {
 }
 /** Write cancel line to a stream (menu TTY should use the same stream as the frame). */
 export function writeCanceled(stream = LOG_STREAM, message = 'Canceled') {
-  stream.write(`${COLOR_DIM}${message}${COLOR_RESET}\n`);
+  stream.write(useColor(stream) ? `${COLOR_DIM}${message}${COLOR_RESET}\n` : `${message}\n`);
 }
 export function canceled(message = 'Canceled') {
   writeCanceled(LOG_STREAM, message);

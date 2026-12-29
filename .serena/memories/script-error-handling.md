@@ -30,7 +30,7 @@ Scoop 安装失败、安装后仍找不到 `scoop` 时，走硬失败。见 `run
 ### `src/core/copy.js` 与 `src/sync/engine.js`
 
 - `copyFileDataOnly` 在源缺失或复制失败时抛错。
-- restore 覆盖前的单文件 backup 失败时 warn 并继续。
+- restore 覆盖前的 backup 失败时停止，不继续写入。
 - 同步复制失败按硬失败处理。
 
 ### `src/lib/tty-term.js`

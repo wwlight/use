@@ -96,9 +96,6 @@ export async function deployScoopRuntime(activePrefix = '') {
   writeUtf8NoBom(path.join(mirrorDir, 'state.json'), `${JSON.stringify(payload, null, 2)}\n`);
 
   await deployRuntimeFiles(plan, scoopRuntimeDeployState());
-  for (const { dest } of plan) {
-    success(`Deployed ${formatLocalDisplay(dest, homeDir())}`);
-  }
   success(`Deployed Scoop helpers to ${formatLocalDisplay(configRoot, homeDir())}`);
   return { scoopDir, configRoot, prefixes, accel };
 }

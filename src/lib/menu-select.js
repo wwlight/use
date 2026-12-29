@@ -14,15 +14,20 @@ const COLOR_SELECTED = '\x1b[36m';
 const COLOR_PURPLE = '\x1b[1;35m';
 const COLOR_DIM = '\x1b[2m';
 const COLOR_RESET = '\x1b[0m';
+function menuColor(stream) {
+  return Boolean(stream?.isTTY) && !process.env.NO_COLOR;
+}
 function writeCanceledLine(stream) {
-  stream.write(`${COLOR_DIM}Canceled${COLOR_RESET}\n`);
+  stream.write(menuColor(stream) ? `${COLOR_DIM}Canceled${COLOR_RESET}\n` : 'Canceled\n');
 }
 const MARK_GAP = ' ';
 const CHOICE_GAP = ' ';
 /** blank + title + blank + blank + hint */
 const MENU_CHROME_LINES = 5;
-function formatStepTitle(message) {
-  return `${COLOR_PURPLE}◇${MARK_GAP}${message}${COLOR_RESET}`;
+function formatStepTitle(message, stream) {
+  return menuColor(stream)
+    ? `${COLOR_PURPLE}◇${COLOR_RESET}${MARK_GAP}${message}`
+    : `◇${MARK_GAP}${message}`;
 }
 export function formatChoiceLine(label, selected) {
   return `${alignMenuCheck(selected)}${CHOICE_GAP}${label}`;
@@ -50,17 +55,21 @@ function createSelect({ message, choices, input, output, cursor: initialCursor =
     for (let i = win.offset; i < win.end; i++) {
       const label = truncateWidth(choices[i].label, labelMax);
       const line = formatChoiceLine(label, i === cursor);
-      visible.push(i === cursor ? `${COLOR_SELECTED}${line}${COLOR_RESET}` : line);
+      visible.push(
+        i === cursor && menuColor(output) ? `${COLOR_SELECTED}${line}${COLOR_RESET}` : line,
+      );
     }
     const nav =
       choices.length > pageSize()
         ? `↑↓ Select (${cursor + 1}/${choices.length})  Enter Confirm  Esc/Ctrl+C Cancel`
         : '↑↓ Select  Enter Confirm  Esc/Ctrl+C Cancel';
-    const lines = ['', formatStepTitle(message), '', ...visible, '', nav];
+    const lines = ['', formatStepTitle(message, output), '', ...visible, '', nav];
     return `${lines.join('\n')}\n`;
   }
   function renderSubmitFrame() {
-    return `\n${formatStepTitle(message)}\n${COLOR_SELECTED}${formatChoiceLine(choices[cursor].label, true)}${COLOR_RESET}\n`;
+    const choice = formatChoiceLine(choices[cursor].label, true);
+    const painted = menuColor(output) ? `${COLOR_SELECTED}${choice}${COLOR_RESET}` : choice;
+    return `\n${formatStepTitle(message, output)}\n${painted}\n`;
   }
   function render() {
     const frame = state === 'submit' ? renderSubmitFrame() : renderActiveFrame();

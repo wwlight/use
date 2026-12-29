@@ -5,7 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { githubRepoCandidates, isGitRepo, syncGitRepoPlugin } from './git.js';
+import {
+  checkoutHasTrackedChanges,
+  githubRepoCandidates,
+  isGitRepo,
+  syncGitRepoPlugin,
+} from './git.js';
 import { loadManifest } from './manifest.js';
 
 function normalizeEol(text) {
@@ -68,6 +73,15 @@ function isSameOrigin(dir, remotePath) {
   };
   return norm(url) === norm(remotePath);
 }
+
+test('checkoutHasTrackedChanges throws when git status fails', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'use-git-status-'));
+  try {
+    assert.throws(() => checkoutHasTrackedChanges(root), /Could not read git status/);
+  } finally {
+    cleanupTemp(root);
+  }
+});
 
 test('githubRepoCandidates: selected → other mirrors → official', () => {
   const repo = 'https://github.com/example/demo.git';

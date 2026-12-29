@@ -91,7 +91,7 @@ export async function runInitCommand(platform, args) {
   }
   await runZshPluginCommand([], { update: false, header: false });
   step('Syncing configuration...');
-  await runConfigSync({ platform, direction: '2', fromDispatch: true, profile });
+  await runConfigSync({ platform, direction: '2', fromDispatch: true, profile, showPlan: false });
   await runGitSetupCommand([]);
   // One-click install prints its own finale; standalone init keeps this line.
   if (process.env.USE_INSTALLER !== '1') {

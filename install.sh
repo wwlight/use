@@ -60,13 +60,22 @@ detect_os() {
 
 OS=$(detect_os)
 
-info()   { printf "\033[2m● %s\033[0m\n" "$1" >&2; }
-note()   { printf "\033[34m● %s\033[0m\n" "$1" >&2; }
-skip()   { printf "\033[2m○ %s\033[0m\n" "$1" >&2; }
-step()   { printf "\n\033[1;35m◇ %s\033[0m\n" "$1" >&2; }
-success(){ printf "\033[32m✓ %s\033[0m\n" "$1" >&2; }
-warn()   { printf "  \033[33m▲ %s\033[0m\n" "$1" >&2; }
-error()  { printf "\033[31m■ %s\033[0m\n" "$1" >&2; exit 1; }
+use_color() { [[ -t 2 && -z "${NO_COLOR:-}" ]]; }
+paint() {
+  local color="$1" mark="$2" text="$3"
+  if use_color; then
+    printf "%b%s\033[0m %s\n" "$color" "$mark" "$text" >&2
+  else
+    printf "%s %s\n" "$mark" "$text" >&2
+  fi
+}
+info()    { paint "\033[2m" "●" "$1"; }
+note()    { paint "\033[34m" "●" "$1"; }
+skip()    { paint "\033[2m" "○" "$1"; }
+step()    { printf "\n" >&2; paint "\033[1;35m" "◇" "$1"; }
+success() { paint "\033[32m" "✓" "$1"; }
+warn()    { paint "\033[33m" "▲" "$1"; }
+error()   { paint "\033[31m" "■" "$1"; exit 1; }
 
 # Display paths under $HOME as ~/… (hide username); filesystem ops still use absolutes.
 format_display_path() {
@@ -84,24 +93,40 @@ format_display_path() {
 # follow up with step/success/warn output on a fresh line.
 spin() {
   local msg="$1"; shift
+  local err rc
+  err=$(mktemp "${TMPDIR:-/tmp}/use-spin.XXXXXX") || return 1
   if [[ ! -t 2 ]]; then
     info "$msg"
-    "$@" >/dev/null 2>&1
-    return $?
+    "$@" >/dev/null 2>"$err"
+    rc=$?
+    if [[ $rc -ne 0 && -s "$err" ]]; then
+      cat "$err" >&2
+    fi
+    rm -f "$err"
+    return $rc
   fi
   local -a frames=("◒" "◐" "◓" "◑")
   local i=0 pid
-  "$@" >/dev/null 2>&1 &
+  "$@" >/dev/null 2>"$err" &
   pid=$!
-  printf '\033[?25l' >&2
+  if use_color; then printf '\033[?25l' >&2; fi
   while kill -0 "$pid" 2>/dev/null; do
-    printf '\r\033[34m%s %s\033[0m' "${frames[$((i % ${#frames[@]}))]}" "$msg" >&2
+    if use_color; then
+      printf '\r\033[34m%s\033[0m %s' "${frames[$((i % ${#frames[@]}))]}" "$msg" >&2
+    else
+      printf '\r%s %s' "${frames[$((i % ${#frames[@]}))]}" "$msg" >&2
+    fi
     i=$((i + 1))
     sleep 0.1
   done
   wait "$pid" 2>/dev/null
-  local rc=$?
-  printf '\r\033[K\033[?25h' >&2
+  rc=$?
+  printf '\r\033[K' >&2
+  if use_color; then printf '\033[?25h' >&2; fi
+  if [[ $rc -ne 0 && -s "$err" ]]; then
+    cat "$err" >&2
+  fi
+  rm -f "$err"
   return $rc
 }
 
@@ -266,9 +291,18 @@ clone_repo() {
   return 1
 }
 
+convert_zip_checkout() {
+  local target="$1"
+  command -v git >/dev/null 2>&1 || return 0
+  [ -d "$target/.git" ] && return 0
+  git -C "$target" init >/dev/null 2>&1 || return 1
+  git -C "$target" remote add origin "$REPO" >/dev/null 2>&1 || return 1
+}
+
 fetch_repo() {
   local target="$1"
   if download_zip_repo "$target"; then
+    convert_zip_checkout "$target" || true
     return 0
   fi
   warn "Zip download failed; falling back to git clone..."
@@ -290,6 +324,9 @@ update_repo() {
   elif node "$target/src/cli.js" repo-update "$target"; then
     return 0
   else
+    if [ -n "$(git -C "$target" status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+      error "Checkout has uncommitted changes; commit or stash them before update"
+    fi
     warn "repo-update failed; using legacy update..."
   fi
   while IFS= read -r url; do
@@ -333,6 +370,10 @@ ensure_repo() {
     step "Fetching repository to $(format_display_path "$INSTALL_DIR")"
     fetch_repo "$INSTALL_DIR"
     return
+  fi
+
+  if [ -f "$target/manifests/common.json" ] && [ ! -d "$target/.git" ]; then
+    convert_zip_checkout "$target" || true
   fi
 
   if is_same_remote_repo "$target"; then

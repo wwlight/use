@@ -7,7 +7,18 @@ function gitAvailable() {
   return spawnSync('git', ['--version'], { stdio: 'ignore' }).status === 0;
 }
 function gitConfig(args) {
-  spawnSync('git', ['config', '--global', ...args], { stdio: 'inherit' });
+  const result = spawnSync('git', ['config', '--global', ...args], { stdio: 'inherit' });
+  if (result.status !== 0) throw new Error(`git config --global ${args.join(' ')} failed`);
+}
+function defaultCredentialHelper() {
+  if (process.platform === 'darwin') return 'osxkeychain';
+  if (process.platform === 'win32') return 'manager';
+  return 'cache';
+}
+function credentialHelper(git) {
+  const configured = String(git.credentialHelper ?? '').trim();
+  if (configured && configured !== 'store') return configured;
+  return defaultCredentialHelper();
 }
 function hasGitIdentity() {
   const name = spawnSync('git', ['config', '--global', '--get', 'user.name'], { stdio: 'ignore' });
@@ -37,12 +48,8 @@ export async function runGitSetupCommand(_args = [], _options = {}) {
   const git = loadManifest('common').git ?? {};
   gitConfig(['init.defaultBranch', String(git.defaultBranch ?? 'main')]);
   gitConfig(['core.ignorecase', String(git.ignorecase ?? false)]);
-  spawnSync(
-    'git',
-    ['config', '--global', '--replace-all', 'safe.directory', String(git.safeDirectory ?? '*')],
-    { stdio: 'inherit' },
-  );
-  gitConfig(['credential.helper', String(git.credentialHelper ?? 'store')]);
+  gitConfig(['--replace-all', 'safe.directory', String(git.safeDirectory ?? '*')]);
+  gitConfig(['credential.helper', credentialHelper(git)]);
   if (hasGitIdentity()) {
     success('Git username and email are already configured');
     return 0;

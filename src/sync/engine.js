@@ -40,6 +40,41 @@ function filesDiffer(source, destination, encoding) {
     return true;
   }
 }
+const DIRECTORY_SKIP = new Set(['node_modules', '.git', '.DS_Store']);
+function directorySkip(name, exclude) {
+  return DIRECTORY_SKIP.has(name) || exclude.has(name);
+}
+function directoriesDiffer(source, destination, excludeList = []) {
+  if (!fs.existsSync(destination) || !fs.statSync(destination).isDirectory()) return true;
+  const exclude = new Set(excludeList);
+  const walk = (left, right) => {
+    const leftNames = new Set();
+    for (const entry of fs.readdirSync(left, { withFileTypes: true })) {
+      if (directorySkip(entry.name, exclude) || entry.isSymbolicLink()) continue;
+      leftNames.add(entry.name);
+      const from = path.join(left, entry.name);
+      const to = path.join(right, entry.name);
+      if (entry.isDirectory()) {
+        if (!fs.existsSync(to) || !fs.statSync(to).isDirectory()) return true;
+        if (walk(from, to)) return true;
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      if (filesDiffer(from, to)) return true;
+    }
+    if (!fs.existsSync(right)) return true;
+    for (const entry of fs.readdirSync(right, { withFileTypes: true })) {
+      if (directorySkip(entry.name, exclude)) continue;
+      if (!leftNames.has(entry.name)) return true;
+    }
+    return false;
+  };
+  return walk(source, destination);
+}
+function itemDiffers(source, destination, item) {
+  if (item.directory) return directoriesDiffer(source, destination, item.exclude);
+  return filesDiffer(source, destination, item.encoding);
+}
 function planItem(item, opts, root, home) {
   const localAbs = expandItemLocal(item.local, opts.platform);
   const repoAbs = path.join(root, item.repo);
@@ -49,7 +84,7 @@ function planItem(item, opts, root, home) {
     if (!existsAs(localAbs, item.directory)) {
       return { action: 'keep', line: `Kept ${repoDisp} unchanged (no local copy)` };
     }
-    if (!item.directory && existsAs(repoAbs, false) && !filesDiffer(localAbs, repoAbs)) {
+    if (existsAs(repoAbs, item.directory) && !itemDiffers(localAbs, repoAbs, item)) {
       return { action: 'keep', line: `Kept ${repoDisp} unchanged (identical)` };
     }
     return { action: 'backup', line: `Would back up ${repoDisp}` };
@@ -60,14 +95,10 @@ function planItem(item, opts, root, home) {
     }
     return { action: 'keep', line: `Kept ${localDisp} unchanged (no local or repository copy)` };
   }
-  if (
-    !item.directory &&
-    existsAs(localAbs, false) &&
-    !filesDiffer(repoAbs, localAbs, item.encoding)
-  ) {
+  if (existsAs(localAbs, item.directory) && !itemDiffers(repoAbs, localAbs, item)) {
     return { action: 'keep', line: `Kept ${localDisp} unchanged (identical)` };
   }
-  const backup = item.backup && existsAs(localAbs, item.directory) ? '; backup first' : '';
+  const backup = existsAs(localAbs, item.directory) ? '; backup first' : '';
   return { action: 'restore', line: `Would restore ${localDisp}${backup}` };
 }
 export async function runConfigSync(opts) {
@@ -83,72 +114,62 @@ export async function runConfigSync(opts) {
   const backupRoot = expandPath('~/.backup', { home });
   if (!opts.fromDispatch) {
     step(
-      opts.direction === '1'
-        ? `Backing up ${items.length} files to the repository...`
-        : `Restoring ${items.length} files locally...`,
+      opts.dryRun
+        ? opts.direction === '1'
+          ? `Preview backup of ${items.length} items`
+          : `Preview restore of ${items.length} items`
+        : opts.direction === '1'
+          ? `Backing up ${items.length} items to the repository...`
+          : `Restoring ${items.length} items locally...`,
     );
   }
   const plans = items.map((item) => planItem(item, opts, root, home));
-  for (const plan of plans) note(plan.line);
+  const changed = plans.filter((plan) => plan.action !== 'keep');
+  if (opts.showPlan !== false) {
+    for (const plan of changed) note(plan.line);
+    const unchanged = plans.length - changed.length;
+    note(`${unchanged} unchanged, ${changed.length} to change`);
+  }
   if (opts.dryRun) {
     success('Dry run; no files written');
     return;
   }
-  let index = 0;
-  for (const item of items) {
-    index += 1;
-    const counter = `[${index}/${items.length}]`.padEnd(`[${items.length}/${items.length}]`.length);
+  let wrote = 0;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const plan = plans[i];
+    if (plan.action === 'keep') continue;
     const localAbs = expandItemLocal(item.local, opts.platform);
     const repoAbs = path.join(root, item.repo);
     const localDisp = formatLocalDisplay(localAbs, home);
     if (opts.direction === '1') {
-      const localMissing = item.directory
-        ? !fs.existsSync(localAbs) || !fs.statSync(localAbs).isDirectory()
-        : !fs.existsSync(localAbs);
-      if (localMissing) {
-        // Nothing local to back up: keep the repository entry and count the item as done.
-        success(`${counter} Kept ${formatRepoDisplay(item.repo)} unchanged (no local copy)`);
-        continue;
-      }
       if (item.directory) await syncDirectory(localAbs, repoAbs, { exclude: item.exclude });
       else await copyFileDataOnly(localAbs, repoAbs);
-      note(`${counter} Backed up ${formatRepoDisplay(item.repo)}`);
+      success(`Backed up ${formatRepoDisplay(item.repo)}`);
+      wrote += 1;
       continue;
     }
-    const repoMissing = item.directory
-      ? !fs.existsSync(repoAbs) || !fs.statSync(repoAbs).isDirectory()
-      : !fs.existsSync(repoAbs);
-    if (repoMissing) {
-      // Repository entry absent (machine-local files never backed up yet): back the
-      // local copy up instead of failing the whole restore.
-      const localExists = item.directory
-        ? fs.existsSync(localAbs) && fs.statSync(localAbs).isDirectory()
-        : fs.existsSync(localAbs);
-      if (localExists) {
-        if (item.directory) await syncDirectory(localAbs, repoAbs, { exclude: item.exclude });
-        else await copyFileDataOnly(localAbs, repoAbs);
-        success(`${counter} Backed up ${localDisp} (repository copy missing)`);
-      } else {
-        success(`${counter} Kept ${localDisp} unchanged (no local or repository copy)`);
-      }
+    if (plan.action === 'backfill') {
+      if (item.directory) await syncDirectory(localAbs, repoAbs, { exclude: item.exclude });
+      else await copyFileDataOnly(localAbs, repoAbs);
+      success(`Backed up ${localDisp} (repository copy missing)`);
+      wrote += 1;
       continue;
     }
-    let bakName = null;
-    if (item.backup && item.directory) {
-      bakName = await backupDirectory(localAbs, backupRoot, item.exclude);
-      if (bakName) note(`${counter} Backed up ~/.backup/${bakName}`);
-    } else if (item.backup) {
-      bakName = await backupFile(localAbs, backupRoot);
-      if (bakName) note(`${counter} Backed up ~/.backup/${bakName}`);
+    if (existsAs(localAbs, item.directory)) {
+      const bakName = item.directory
+        ? await backupDirectory(localAbs, backupRoot, item.exclude)
+        : await backupFile(localAbs, backupRoot);
+      if (bakName) note(`Backed up ~/.backup/${bakName}`);
     }
     if (item.directory) await syncDirectory(repoAbs, localAbs, { exclude: item.exclude });
     else await copyFileDataOnly(repoAbs, localAbs, { encoding: item.encoding });
-    success(`${counter} Restored ${localDisp}`);
+    success(`Restored ${localDisp}`);
+    wrote += 1;
   }
-  const n = items.length;
   success(
     opts.direction === '1'
-      ? `Backed up ${n} files to the repository`
-      : `Restored ${n} files locally`,
+      ? `Backed up ${wrote} item(s) to the repository`
+      : `Restored ${wrote} item(s) locally`,
   );
 }

@@ -35,6 +35,8 @@ function makeUseRepo(root) {
   git(work, ['config', 'user.email', 'test@example.com']);
   git(work, ['config', 'user.name', 'test']);
   fs.writeFileSync(path.join(work, 'app.txt'), 'v1\n');
+  fs.mkdirSync(path.join(work, 'manifests'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'manifests', 'common.json'), '{}\n');
   git(work, ['add', '.']);
   git(work, ['commit', '-m', 'v1']);
   git(work, ['remote', 'add', 'origin', remote]);
@@ -83,6 +85,18 @@ describe('repo-update', () => {
         normalizeEol(fs.readFileSync(path.join(checkout, 'app.txt'), 'utf8')),
         'dirty\n',
       );
+    } finally {
+      cleanup(root);
+    }
+  });
+
+  it('refuses a directory that is not a use checkout', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-repo-update-foreign-'));
+    try {
+      fs.writeFileSync(path.join(root, 'keep.txt'), 'keep\n');
+      await assert.rejects(() => runRepoUpdateCommand(root), /Not a use checkout/);
+      assert.equal(fs.existsSync(path.join(root, '.git')), false);
+      assert.equal(fs.readFileSync(path.join(root, 'keep.txt'), 'utf8'), 'keep\n');
     } finally {
       cleanup(root);
     }

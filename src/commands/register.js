@@ -34,7 +34,17 @@ function ensureWindowsUserPath(dir) {
     { encoding: 'utf8' },
   );
   const userPath = (current.stdout || '').trim();
-  if (userPath.toLowerCase().includes(dir.toLowerCase())) return;
+  const parts = userPath
+    .split(';')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (
+    parts.some(
+      (entry) =>
+        entry.replace(/[\\/]+$/, '').toLowerCase() === dir.replace(/[\\/]+$/, '').toLowerCase(),
+    )
+  )
+    return;
   const next = userPath ? `${dir};${userPath}` : dir;
   const set = spawnSync(
     'powershell.exe',
@@ -46,10 +56,10 @@ function ensureWindowsUserPath(dir) {
     { encoding: 'utf8' },
   );
   if (set.status !== 0) {
-    warn(`未能把 ${dir} 写入用户 PATH，请手动加入后再运行 use`);
+    warn(`Could not add ${dir} to the user PATH; add it manually, then run use`);
     return;
   }
-  warn(`已把 ${dir} 加入用户 PATH。请重新打开终端后再运行 use。`);
+  warn(`Added ${dir} to the user PATH. Open a new terminal before running use.`);
 }
 
 export function runRegisterCommand() {

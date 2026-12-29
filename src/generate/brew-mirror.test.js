@@ -19,7 +19,7 @@ describe('brew-mirror', () => {
       ['ustc', 'tuna', 'official'],
     );
     assert.match(renderBrewMirrorCatalog(manifest), /^# use-homebrew-mirrors-v1\n/);
-    assert.match(renderBrewMirrorCatalog(manifest), /^official\t官方源\t-\t-\t-$/m);
+    assert.match(renderBrewMirrorCatalog(manifest), /^official\tOfficial\t-\t-\t-$/m);
     assert.throws(
       () =>
         renderBrewMirrorCatalog({

@@ -105,7 +105,7 @@ async function main() {
     process.exit(0);
   }
   if (!ALL.includes(task)) {
-    error(`未知命令：${task}`);
+    error(`Unknown command: ${task}`);
     printHelp();
     process.exit(1);
   }

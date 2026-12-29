@@ -77,7 +77,18 @@ export async function runSyncCommand(platform, args) {
       error('Invalid sync direction; use 1, 2, backup, or restore');
       return 1;
     }
-    await runConfigSync({ platform, direction, fromDispatch: true, dryRun });
+    const items = readSyncItems(platform, direction, undefined, { defaultsOnly: true });
+    step(
+      dryRun
+        ? direction === '1'
+          ? `Preview backup of ${items.length} items`
+          : `Preview restore of ${items.length} items`
+        : direction === '1'
+          ? `Backing up ${items.length} items to the repository...`
+          : `Restoring ${items.length} items locally...`,
+    );
+    await runConfigSync({ platform, direction, fromDispatch: true, dryRun, items });
+    if (!dryRun) warnStaleRuntime(platform);
     return 0;
   }
   const direction = await promptSyncDirection(args);
@@ -104,14 +115,17 @@ export async function runSyncCommand(platform, args) {
       return 1;
     }
   }
-  const message =
-    direction === '1'
-      ? `Backing up ${items.length} files to the repository...`
-      : `Restoring ${items.length} files locally...`;
+  const message = dryRun
+    ? direction === '1'
+      ? `Preview backup of ${items.length} items`
+      : `Preview restore of ${items.length} items`
+    : direction === '1'
+      ? `Backing up ${items.length} items to the repository...`
+      : `Restoring ${items.length} items locally...`;
   step(message);
   try {
     await runConfigSync({ platform, direction, fromDispatch: true, items, dryRun });
-    warnStaleRuntime(platform);
+    if (!dryRun) warnStaleRuntime(platform);
     return 0;
   } catch (err) {
     error(err.message);

@@ -199,9 +199,6 @@ export async function deployBrewRuntime() {
   ensureDir(path.join(target, 'lib'));
   step('Deploying Homebrew mirror runtime...');
   await deployRuntimeFiles(plan, brewRuntimeDeployState());
-  for (const { dest } of plan) {
-    success(`Deployed ${formatLocalDisplay(dest, homeDir())}`);
-  }
   for (const legacy of [
     'menu.js',
     'menu.ts',

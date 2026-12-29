@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { error, note, success, warn } from '../core/log.js';
+import { error, success, warn } from '../core/log.js';
 import { checkoutHasTrackedChanges } from '../core/git.js';
 import { expandPath, formatLocalDisplay, homeDir, projectRoot } from '../core/paths.js';
 import { brewMirrorConfigFile, findBrewBinary, staleBrewRuntimeFiles } from '../pm/brew/mirror.js';
@@ -50,12 +50,13 @@ function pathHasBinDir() {
 function cliMapped(root) {
   const target = cliTarget();
   const source = path.join(root, 'bin', 'use.js');
-  if (!fs.existsSync(target)) return { ok: false, detail: `${formatLocalDisplay(target)} 不存在` };
+  if (!fs.existsSync(target))
+    return { ok: false, detail: `${formatLocalDisplay(target)} is missing` };
   if (process.platform === 'win32') {
     const text = fs.readFileSync(target, 'utf8');
     return text.includes(source)
       ? { ok: true, detail: formatLocalDisplay(target) }
-      : { ok: false, detail: `${formatLocalDisplay(target)} 未指向当前检出` };
+      : { ok: false, detail: `${formatLocalDisplay(target)} does not point at this checkout` };
   }
   try {
     const real = fs.realpathSync(target);
@@ -63,7 +64,7 @@ function cliMapped(root) {
       ? { ok: true, detail: formatLocalDisplay(target) }
       : { ok: false, detail: `${formatLocalDisplay(target)} -> ${real}` };
   } catch {
-    return { ok: false, detail: `${formatLocalDisplay(target)} 无法解析` };
+    return { ok: false, detail: `${formatLocalDisplay(target)} could not be resolved` };
   }
 }
 
@@ -81,57 +82,64 @@ export function runDoctorCommand(platform) {
     error(message);
     failed += 1;
   };
+  const ok = (message) => success(message);
 
   const major = Number(process.versions.node.split('.')[0]);
-  if (major >= 18) note(`Node ${process.version}`);
-  else fail(`Node ${process.version}，需要 >= 18`);
+  if (major >= 18) ok(`Node ${process.version}`);
+  else fail(`Node ${process.version}; need >= 18`);
 
-  if (platform) note(`平台 ${platform}`);
-  else warn(`平台 ${process.platform}：跳过包管理器与 runtime 检查`);
+  if (platform) ok(`Platform ${platform}`);
+  else warn(`Platform ${process.platform}: skipping package manager and runtime checks`);
 
-  note(`仓库 ${formatLocalDisplay(root)}`);
+  ok(`Repository ${formatLocalDisplay(root)}`);
 
-  if (checkoutHasTrackedChanges(root)) warn('仓库有未提交改动；repo-update 会拒绝 hard reset');
-  else note('仓库工作区干净');
+  try {
+    if (checkoutHasTrackedChanges(root))
+      warn('Checkout has uncommitted changes; repo-update will refuse a hard reset');
+    else ok('Checkout is clean');
+  } catch (err) {
+    fail(err.message);
+  }
 
   if (platform === 'macos') {
     const brew = findBrewBinary();
-    if (brew) note(`Homebrew ${brew}`);
-    else fail('未找到 Homebrew，可执行 use pm');
+    if (brew) ok(`Homebrew ${brew}`);
+    else fail('Homebrew not found; run use pm');
     const mirror = brewMirrorId();
-    if (mirror) note(`Homebrew 镜像 ${mirror}`);
-    else warn('未找到 Homebrew 镜像配置，可执行 use pm');
+    if (mirror) ok(`Homebrew mirror ${mirror}`);
+    else warn('Homebrew mirror config not found; run use pm');
   } else if (platform === 'windows') {
     const scoop = commandPath('scoop');
-    if (scoop) note(`Scoop ${scoop}`);
-    else fail('未找到 Scoop，可执行 use pm');
-    const prefix = readActiveScoopMirrorPrefix();
-    note(`Scoop 镜像 ${mirrorIdByPrefix(prefix) || prefix || 'official'}`);
+    if (scoop) {
+      ok(`Scoop ${scoop}`);
+      const prefix = readActiveScoopMirrorPrefix();
+      ok(`Scoop mirror ${mirrorIdByPrefix(prefix) || prefix || 'official'}`);
+    } else fail('Scoop not found; run use pm');
   }
 
   const mapped = cliMapped(root);
-  if (mapped.ok) note(`use 命令 ${mapped.detail}`);
-  else fail(`use 命令未就绪：${mapped.detail}。可执行 use register`);
+  if (mapped.ok) ok(`use command ${mapped.detail}`);
+  else fail(`use command is not ready: ${mapped.detail}. Run use register`);
 
-  if (pathHasBinDir()) note(`PATH 含 ${formatLocalDisplay(binDir())}`);
-  else warn(`PATH 未含 ${formatLocalDisplay(binDir())}`);
+  if (pathHasBinDir()) ok(`PATH includes ${formatLocalDisplay(binDir())}`);
+  else warn(`PATH does not include ${formatLocalDisplay(binDir())}`);
 
   if (platform === 'macos' || platform === 'windows') {
     const stale = platform === 'macos' ? staleBrewRuntimeFiles(root) : staleScoopRuntimeFiles(root);
-    if (stale.length === 0) note('runtime helper 已是当前仓库版本');
-    else warn(`${stale.length} 个 runtime helper 过期，可执行 use pm`);
+    if (stale.length === 0) ok('Runtime helpers match this repository');
+    else warn(`${stale.length} runtime helper(s) are stale; run use pm`);
   }
 
   try {
     readSkillLock(expandPath(skillLockLocal()));
-    note(`skill 锁 ${skillLockLocal()}`);
+    ok(`Skill lock ${skillLockLocal()}`);
   } catch (err) {
     warn(err.message);
   }
 
   try {
     const accel = checkGithubAccelGenerated(root);
-    if (accel.ok) note('GitHub 加速生成物是当前的');
+    if (accel.ok) ok('GitHub acceleration files are current');
     else warn(accel.reason);
   } catch (err) {
     warn(err.message);
@@ -140,7 +148,7 @@ export function runDoctorCommand(platform) {
   if (platform === 'macos') {
     try {
       const mirrors = checkBrewMirrorGenerated(root);
-      if (mirrors.ok) note('Homebrew 镜像目录是当前的');
+      if (mirrors.ok) ok('Homebrew mirror catalog is current');
       else warn(mirrors.reason);
     } catch (err) {
       warn(err.message);
@@ -148,9 +156,9 @@ export function runDoctorCommand(platform) {
   }
 
   if (failed > 0) {
-    error(`doctor 发现 ${failed} 项必须处理的问题`);
+    error(`doctor found ${failed} problem(s) that must be fixed`);
     return 1;
   }
-  success('doctor 完成');
+  success('doctor complete');
   return 0;
 }

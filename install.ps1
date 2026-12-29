@@ -611,6 +611,10 @@ function Update-UseRepository {
     $selfNode = Resolve-NodeExe
     & $selfNode $selfCli repo-update $Target
     if ($LASTEXITCODE -eq 0) { return }
+    $dirty = git -C $Target status --porcelain --untracked-files=no
+    if (-not [string]::IsNullOrWhiteSpace($dirty)) {
+      Write-ErrorAndExit 'Checkout has uncommitted changes; commit or stash them before update'
+    }
     Write-Warn 'repo-update failed; using legacy update...'
   }
 

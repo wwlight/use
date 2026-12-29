@@ -61,6 +61,8 @@ test('git-setup skips identity when already configured', async () => {
     spawnSync('git', ['config', '--global', 'user.email', 'vpr-test@example.com'], {
       encoding: 'utf8',
     });
+    spawnSync('git', ['config', '--global', 'safe.directory', '*'], { encoding: 'utf8' });
+    spawnSync('git', ['config', '--global', 'credential.helper', 'store'], { encoding: 'utf8' });
 
     const code = await runGitSetupCommand([]);
     assert.equal(code, 0);
@@ -69,6 +71,24 @@ test('git-setup skips identity when already configured', async () => {
         encoding: 'utf8',
       }).stdout.trim(),
       'vpr-test',
+    );
+    const helper =
+      process.platform === 'darwin'
+        ? 'osxkeychain'
+        : process.platform === 'win32'
+          ? 'manager'
+          : 'cache';
+    assert.equal(
+      spawnSync('git', ['config', '--global', '--get', 'credential.helper'], {
+        encoding: 'utf8',
+      }).stdout.trim(),
+      helper,
+    );
+    assert.equal(
+      spawnSync('git', ['config', '--global', '--get', 'safe.directory'], {
+        encoding: 'utf8',
+      }).stdout.trim(),
+      '*',
     );
   } finally {
     for (const [key, value] of Object.entries(prev)) {

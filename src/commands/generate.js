@@ -6,13 +6,13 @@ import { generateGithubAccelFiles } from '../generate/github-accel.js';
 const GENERATORS = [
   {
     value: 'github-accel',
-    detail: '更新 GitHub 加速配置与 README(mirrors → 生成内容)',
+    detail: 'Update GitHub acceleration config and README',
     run: generateGithubAccelFiles,
     done: 'GitHub acceleration content updated',
   },
   {
     value: 'brew-mirror',
-    detail: '更新 Homebrew 镜像目录 mirrors.tsv',
+    detail: 'Update Homebrew mirror catalog mirrors.tsv',
     run: generateBrewMirrorFiles,
     done: 'Brew mirror catalog updated',
   },
@@ -37,7 +37,7 @@ export async function runGenerateCommand(args = []) {
         'Usage: use generate [all|<target>]',
         '',
         'Regenerate files derived from the manifests:',
-        '  all            生成全部产物',
+        '  all            Generate every target',
         ...GENERATORS.map((item) => `  ${item.value.padEnd(14)} ${item.detail}`),
         '',
         'Run without a target to choose interactively.',
@@ -54,7 +54,7 @@ export async function runGenerateCommand(args = []) {
     const choice = await runMenuSelect({
       message: 'Choose what to generate',
       choices: formatAlignedChoices([
-        { value: 'all', name: 'all', detail: '生成全部产物' },
+        { value: 'all', name: 'all', detail: 'Generate every target' },
         ...GENERATORS.map((item) => ({
           value: item.value,
           name: item.value,
