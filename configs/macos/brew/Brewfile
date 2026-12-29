@@ -24,8 +24,6 @@ brew "gh"
 brew "git"
 # Small git utilities
 brew "git-extras"
-# Git-compatible distributed version control system
-brew "jj"
 # Common error values for all GnuPG components
 brew "libgpg-error"
 # Polyglot runtime manager (asdf rust clone)

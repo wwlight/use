@@ -1,7 +1,8 @@
 #!/bin/zsh
 # ~/.zshrc — macos
 
-# Homebrew: quiet env hints, include auto_updates / :latest casks
+# Homebrew: no auto-update, quiet env hints, include auto_updates / :latest casks
+export HOMEBREW_NO_AUTO_UPDATE=1
 export HOMEBREW_NO_ENV_HINTS=1
 export HOMEBREW_UPGRADE_GREEDY=1
 
