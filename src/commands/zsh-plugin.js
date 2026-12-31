@@ -2,11 +2,11 @@ import { step, success } from '../core/log.js';
 import { loadManifest, zshPluginsDir } from '../core/manifest.js';
 import { expandPath, ensureDir, homeDir } from '../core/paths.js';
 import { syncGitRepoPlugin } from '../core/git.js';
-import { stripArgSeparator } from '../core/platform.js';
+import { stripDashArgs } from '../core/args.js';
 
 /** Resolve whether plugins should be updated (standalone default: yes). */
 export function resolveZshPluginUpdate(args = [], options = {}) {
-  const clean = stripArgSeparator(args);
+  const clean = stripDashArgs(args);
   let update = options.update ?? true;
   for (const arg of clean) {
     if (arg === '--update') update = true;

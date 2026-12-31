@@ -26,11 +26,11 @@ test('readSkillLock rejects a missing, invalid, or empty lock', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-skills-lock-'));
   const lock = path.join(root, '.skill-lock.json');
   try {
-    assert.throws(() => readSkillLock(lock), /not found/);
+    assert.throws(() => readSkillLock(lock), /未找到 Skill 锁/);
     fs.writeFileSync(lock, '{');
-    assert.throws(() => readSkillLock(lock), /not valid JSON/);
+    assert.throws(() => readSkillLock(lock), /不是有效 JSON/);
     fs.writeFileSync(lock, '{"skills":{}}');
-    assert.throws(() => readSkillLock(lock), /no skills/);
+    assert.throws(() => readSkillLock(lock), /没有 skills/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

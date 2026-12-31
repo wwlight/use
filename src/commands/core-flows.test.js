@@ -90,6 +90,12 @@ test('git-setup skips identity when already configured', async () => {
       }).stdout.trim(),
       '*',
     );
+    assert.equal(
+      spawnSync('git', ['config', '--global', '--get', 'pull.rebase'], {
+        encoding: 'utf8',
+      }).stdout.trim(),
+      'true',
+    );
   } finally {
     for (const [key, value] of Object.entries(prev)) {
       if (value === undefined) delete process.env[key];

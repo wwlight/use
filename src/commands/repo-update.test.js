@@ -90,6 +90,50 @@ describe('repo-update', () => {
     }
   });
 
+  it('updates an unmodified zip checkout after origin/main moves', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-repo-update-zip-'));
+    try {
+      const { work, url } = makeUseRepo(root);
+      const checkout = path.join(root, 'zip');
+      fs.mkdirSync(path.join(checkout, 'manifests'), { recursive: true });
+      fs.writeFileSync(path.join(checkout, 'app.txt'), 'v1\n');
+      fs.writeFileSync(path.join(checkout, 'manifests', 'common.json'), '{}\n');
+      git(checkout, ['init', '-b', 'main']);
+      git(checkout, ['remote', 'add', 'origin', url]);
+
+      fs.writeFileSync(path.join(work, 'app.txt'), 'v2\n');
+      git(work, ['add', '.']);
+      git(work, ['commit', '-m', 'v2']);
+      git(work, ['push']);
+
+      await runRepoUpdateCommand(checkout);
+      assert.equal(normalizeEol(fs.readFileSync(path.join(checkout, 'app.txt'), 'utf8')), 'v2\n');
+    } finally {
+      cleanup(root);
+    }
+  });
+
+  it('refuses to reset a zip checkout with local edits', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-repo-update-zip-dirty-'));
+    try {
+      const { url } = makeUseRepo(root);
+      const checkout = path.join(root, 'zip');
+      fs.mkdirSync(path.join(checkout, 'manifests'), { recursive: true });
+      fs.writeFileSync(path.join(checkout, 'app.txt'), 'edited\n');
+      fs.writeFileSync(path.join(checkout, 'manifests', 'common.json'), '{}\n');
+      git(checkout, ['init', '-b', 'main']);
+      git(checkout, ['remote', 'add', 'origin', url]);
+
+      await assert.rejects(() => runRepoUpdateCommand(checkout), /local changes/);
+      assert.equal(
+        normalizeEol(fs.readFileSync(path.join(checkout, 'app.txt'), 'utf8')),
+        'edited\n',
+      );
+    } finally {
+      cleanup(root);
+    }
+  });
+
   it('refuses a directory that is not a use checkout', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-repo-update-foreign-'));
     try {

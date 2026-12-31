@@ -23,6 +23,8 @@ describe('use cli', () => {
     assert.match(result.stdout, /use — 管理个人开发环境/);
     assert.match(result.stdout, /use sync/);
     assert.match(result.stdout, /--dry-run/);
+    assert.match(result.stdout, /选项：/);
+    assert.match(result.stdout, /--no-update/);
     assert.match(result.stdout, /use doctor/);
     assert.match(result.stdout, /用法：/);
     assert.doesNotMatch(result.stdout, /Usage:/);
@@ -85,8 +87,8 @@ describe('use cli', () => {
   it('doctor reports environment checks', () => {
     const result = run(['doctor']);
     assert.match(result.stderr, /Node /);
-    assert.match(result.stderr, /Repository /);
-    assert.match(result.stderr, /doctor complete|doctor found/);
+    assert.match(result.stderr, /仓库 /);
+    assert.match(result.stderr, /doctor 完成|doctor 发现/);
     assert.ok(result.status === 0 || result.status === 1);
   });
 });

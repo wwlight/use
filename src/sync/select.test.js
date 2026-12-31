@@ -28,7 +28,7 @@ test('sync direction helpers', () => {
   assert.equal(normalizeSyncDirection('restore'), SYNC_DIRECTION_RESTORE);
   assert.equal(normalizeSyncDirection('nope'), null);
   assert.equal(SYNC_DIRECTION_CHOICES.length, 2);
-  assert.ok(SYNC_DIRECTION_HINT.includes('back up config'));
+  assert.ok(SYNC_DIRECTION_HINT.includes('备份配置'));
   assert.ok(SYNC_DIRECTION_HINT.includes('backup'));
   assert.ok(SYNC_DIRECTION_HINT.includes('restore'));
 });

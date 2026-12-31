@@ -78,7 +78,7 @@ export function checkoutHasTrackedChanges(dir) {
     encoding: 'utf8',
   });
   if (result.status !== 0) {
-    throw new Error(`Could not read git status in ${dir}`);
+    throw new Error(`无法读取 Git 状态：${dir}`);
   }
   return Boolean((result.stdout || '').trim());
 }

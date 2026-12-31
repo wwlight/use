@@ -81,15 +81,95 @@ _scoop_require_node() {
   return 1
 }
 
+_scoop_core_repo() {
+  print -r -- "${SCOOP}/apps/scoop/current"
+}
+
+_scoop_quote_git_filter_path() {
+  local p="${1//\\//}"
+  print -r -- "\"$p\""
+}
+
+_scoop_windows_path() {
+  local candidate="$1"
+  [[ -n "$candidate" ]] || return 1
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -w "$candidate"
+  else
+    print -r -- "$candidate"
+  fi
+}
+
+_scoop_node_exe() {
+  local candidate
+  candidate="$(command -v node.exe 2>/dev/null || command -v node 2>/dev/null || true)"
+  _scoop_windows_path "$candidate"
+}
+
+_scoop_download_has_hook() {
+  local download="$(_scoop_core_repo)/lib/download.ps1"
+  [[ -f "$download" ]] || return 1
+  grep -F -q '# >>> scoop-mirror-accel' "$download" && return 1
+  grep -F -q '# >>> scoop-mirror' "$download" || return 1
+  grep -F -q '# <<< scoop-mirror' "$download" || return 1
+  grep -E -q 'mirror[\\/]hook\.ps1' "$download" || return 1
+  grep -E -q 'XDG_CONFIG_HOME|\.config[\\/]scoop' "$download" || return 1
+  return 0
+}
+
+_scoop_mirror_is_healthy() {
+  local cli repo node clean smudge got_clean got_smudge got_required attributes
+  cli="$(_scoop_windows_path "$(_scoop_mirror_cli)")" || return 1
+  [[ -f "$(_scoop_mirror_cli)" ]] || return 1
+  _scoop_download_has_hook || return 1
+  node="$(_scoop_node_exe)" || return 1
+  repo="$(_scoop_core_repo)"
+  [[ -d "$repo/.git" ]] || return 1
+  clean="$(_scoop_quote_git_filter_path "$node") $(_scoop_quote_git_filter_path "$cli") clean"
+  smudge="$(_scoop_quote_git_filter_path "$node") $(_scoop_quote_git_filter_path "$cli") smudge"
+  got_clean="$(git -C "$repo" config --local --get filter.scoop-mirror.clean 2>/dev/null || true)"
+  got_smudge="$(git -C "$repo" config --local --get filter.scoop-mirror.smudge 2>/dev/null || true)"
+  got_required="$(git -C "$repo" config --local --get filter.scoop-mirror.required 2>/dev/null || true)"
+  [[ "$got_clean" == "$clean" ]] || return 1
+  [[ "$got_smudge" == "$smudge" ]] || return 1
+  [[ "$got_required" == "true" ]] || return 1
+  attributes="$repo/.git/info/attributes"
+  [[ -f "$attributes" ]] || return 1
+  grep -E -q '^[[:space:]]*lib/download\.ps1[[:space:]]+filter=scoop-mirror\b' "$attributes" || return 1
+  grep -E -q 'filter=scoop-mirror-accel\b' "$attributes" && return 1
+  return 0
+}
+
+_scoop_worktree_dirty_text() {
+  local repo output
+  repo="$(_scoop_core_repo)"
+  output="$(git -C "$repo" status --porcelain --untracked-files=no 2>/dev/null)" || {
+    print -r -- 'Could not verify the Scoop Git worktree'
+    return 0
+  }
+  print -r -- "$output"
+}
+
 # Presence: required = fail if cli missing (preflight); optional = skip if undeployed (post-update).
 _scoop_run_mirror_repair() {
   local presence="${1:-required}"
-  local cli
+  local cli dirty
   cli="$(_scoop_mirror_cli)"
   if [[ ! -f "$cli" ]]; then
     [[ "$presence" == required ]] || return 0
     echo "scoop: mirror helper not found at $cli" >&2
     return 1
+  fi
+  if _scoop_mirror_is_healthy; then
+    if [[ "$presence" == required ]]; then
+      dirty="$(_scoop_worktree_dirty_text)"
+      if [[ -n "${dirty//[$'\t\r\n ']}" ]]; then
+        echo "Scoop has unrelated tracked changes; refusing to start a package operation:" >&2
+        echo "$dirty" >&2
+        return 1
+      fi
+    fi
+    return 0
   fi
   _scoop_require_node || return 1
   node "$cli" repair
@@ -116,15 +196,15 @@ _scoop_manage_mirror() {
 
 # Resolve bucket add repo through the active Scoop mirror (git clone bypasses download hook).
 _scoop_mirror_bucket_repo() {
-  local name="$1" repo="${2:-}" cli url
-  cli="$(_scoop_mirror_cli)"
-  [[ -f "$cli" ]] || return 1
-  command -v node >/dev/null 2>&1 || return 1
+  local name="$1" repo="${2:-}" helper url
+  helper="$(_scoop_config_dir)/mirror/bucket-repo.ps1"
+  [[ -f "$helper" ]] || return 1
   if [[ -n "$repo" ]]; then
-    url="$(node "$cli" bucket-repo "$name" "$repo" 2>/dev/null)" || return 1
+    url="$(_scoop_ps "$helper" "$name" "$repo" 2>/dev/null)" || return 1
   else
-    url="$(node "$cli" bucket-repo "$name" 2>/dev/null)" || return 1
+    url="$(_scoop_ps "$helper" "$name" 2>/dev/null)" || return 1
   fi
+  url="${url##*$'\n'}"
   [[ -n "$url" ]] || return 1
   print -r -- "$url"
 }

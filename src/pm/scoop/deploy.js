@@ -34,7 +34,7 @@ function scoopRuntimePlan(root = projectRoot()) {
   const mirrorSrc = path.join(runtimeRoot, 'mirror');
   const plan = [];
 
-  for (const name of ['hook.ps1', 'shared.ps1']) {
+  for (const name of ['hook.ps1', 'shared.ps1', 'bucket-repo.ps1']) {
     const src = path.join(mirrorSrc, name);
     if (!fs.existsSync(src)) throw new Error(`runtime/scoop/mirror/${name} not found: ${src}`);
     plan.push({ src, dest: path.join(mirrorDir, name), encoding: 'utf8Bom' });

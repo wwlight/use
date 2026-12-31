@@ -77,7 +77,7 @@ function isSameOrigin(dir, remotePath) {
 test('checkoutHasTrackedChanges throws when git status fails', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'use-git-status-'));
   try {
-    assert.throws(() => checkoutHasTrackedChanges(root), /Could not read git status/);
+    assert.throws(() => checkoutHasTrackedChanges(root), /无法读取 Git 状态/);
   } finally {
     cleanupTemp(root);
   }

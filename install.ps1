@@ -601,7 +601,7 @@ function Update-UseRepository {
     Write-ErrorAndExit 'Git is required to update the repository'
   }
 
-  # Old checkouts have no command file. A real failure still falls back, with its error visible.
+  # Old checkouts have no command file.
   $repoUpdate = Join-Path $Target 'src/commands/repo-update.js'
   if (-not (Test-Path -LiteralPath $repoUpdate)) {
     Write-Warn 'repo-update unavailable in this checkout; using legacy update...'
@@ -615,7 +615,7 @@ function Update-UseRepository {
     if (-not [string]::IsNullOrWhiteSpace($dirty)) {
       Write-ErrorAndExit 'Checkout has uncommitted changes; commit or stash them before update'
     }
-    Write-Warn 'repo-update failed; using legacy update...'
+    Write-ErrorAndExit 'Failed to update repository checkout'
   }
 
   $spin = Test-CanSpin

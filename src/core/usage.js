@@ -1,17 +1,17 @@
 import { loadManifest } from './manifest.js';
 /**
- * Render "Usage: use <cmd> [<a>|<b>|...]" plus an aligned choice list and
+ * Render "用法：use <cmd> [<a>|<b>|...]" plus an aligned choice list and
  * examples. choices: [{ id, label }].
  */
 export function formatChoiceUsage(cmd, choices) {
   const keys = choices.map((c) => c.id);
   const pad = Math.max(0, ...keys.map((k) => k.length));
   return [
-    `Usage: use ${cmd} [${keys.join('|')}]`,
+    `用法：use ${cmd} [${keys.join('|')}]`,
     '',
     ...choices.map((c) => `  ${c.id.padEnd(pad)}  ${c.label}`),
     '',
-    'Examples:',
+    '示例：',
     '  ' + `use ${cmd}`,
     ...keys.map((k) => `  use ${cmd} -- ${k}`),
   ].join('\n');
@@ -32,12 +32,12 @@ export function formatPmUsage(macos = loadManifest('macos')) {
 }
 export function formatSyncUsage() {
   return [
-    'Usage: use sync [1|2|backup|restore] [--dry-run]',
+    '用法：use sync [1|2|backup|restore] [--dry-run]',
     '',
-    '  1 / backup   Back up configuration -> repository',
-    '  2 / restore  Restore configuration -> local machine',
+    '  1 / backup   备份配置 -> 仓库',
+    '  2 / restore  恢复配置 -> 本机',
     '',
-    'Examples:',
+    '示例：',
     '  use sync',
     '  use sync backup',
     '  use sync restore',

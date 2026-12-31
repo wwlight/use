@@ -7,7 +7,7 @@
 
 ## 一键安装
 
-### macos · 交互选择
+### macos
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/wwlight/use/main/install.sh | bash
@@ -17,37 +17,7 @@ curl -fsSL https://raw.githubusercontent.com/wwlight/use/main/install.sh | bash
 curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy bash
 ```
 
-```sh
-curl -fsSL https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy-net bash
-```
-
-### macos · 尝鲜版
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/wwlight/use/main/install.sh | bash -s -- lite
-```
-
-```sh
-curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy bash -s -- lite
-```
-
-```sh
-curl -fsSL https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy-net bash -s -- lite
-```
-
-### macos · 完整版
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/wwlight/use/main/install.sh | bash -s -- full
-```
-
-```sh
-curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy bash -s -- full
-```
-
-```sh
-curl -fsSL https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy-net bash -s -- full
-```
+指定版本时在命令后加 `lite` 或 `full`，例如 `bash -s -- lite`。
 
 ### windows · 执行策略
 
@@ -55,7 +25,7 @@ curl -fsSL https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/mai
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-### windows · 交互选择
+### windows
 
 ```powershell
 irm https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
@@ -65,37 +35,7 @@ irm https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
 $env:USE_ACCEL='ghproxy'; irm https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
 ```
 
-```powershell
-$env:USE_ACCEL='ghproxy-net'; irm https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
-```
-
-### windows · 尝鲜版
-
-```powershell
-$env:USE_PROFILE='lite'; irm https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
-```
-
-```powershell
-$env:USE_PROFILE='lite'; $env:USE_ACCEL='ghproxy'; irm https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
-```
-
-```powershell
-$env:USE_PROFILE='lite'; $env:USE_ACCEL='ghproxy-net'; irm https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
-```
-
-### windows · 完整版
-
-```powershell
-$env:USE_PROFILE='full'; irm https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
-```
-
-```powershell
-$env:USE_PROFILE='full'; $env:USE_ACCEL='ghproxy'; irm https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
-```
-
-```powershell
-$env:USE_PROFILE='full'; $env:USE_ACCEL='ghproxy-net'; irm https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
-```
+指定版本时设置 `$env:USE_PROFILE='lite'` 或 `'full'`。
 <!-- END GENERATED GITHUB ACCEL DOCS -->
 
 ## 通用命令
@@ -130,10 +70,13 @@ use generate                      # 交互选择要生成的产物（改 manifes
 use generate all                  # 生成全部产物
 use generate github-accel         # 更新 GitHub 加速配置与 README
 use generate brew-mirror          # 更新 Homebrew 镜像目录 mirrors.tsv
-pnpm test                         # 运行项目检查
-vp fmt                            # 按 .oxfmtrc.json 格式化
-vp hooks enable                   # 生成 .vite-hooks/_
 use repo-update [dir]             # 工作区干净时把检出重置为 origin/main
+```
+
+```sh
+vpr test                          # 运行项目检查
+vpr fmt                           # 按 .oxfmtrc.json 格式化
+vp hooks enable                   # 生成 .vite-hooks/_
 ```
 
 > [!TIP]
@@ -180,8 +123,7 @@ Get-ChildItem runtime,configs -Recurse -Include *.ps1,*.psm1 | Unblock-File
 │   ├── lib/                      # ↑↓ 菜单等共享库：CLI 静态 import，同时作为载荷部署到 brew/scoop lib（部署清单见 core/runtime-lib.js）
 │   ├── pm/
 │   │   ├── brew/                 # macOS：编排（JS）
-│   │   ├── scoop/                # Windows：编排（JS；调用 runtime/scoop/bootstrap）
-│   │   └── restore.js
+│   │   └── scoop/                # Windows：编排（JS；调用 runtime/scoop/bootstrap）
 │   └── sync/                     # 配置同步引擎
 └── assets/                       # README 流程图
 ```
@@ -243,7 +185,6 @@ configs/macos/
 ```sh
 use pm                            # 安装 scoop，交互选加速镜像
 use pm -- ghproxy                 # gh-proxy.com 加速镜像
-use pm -- ghproxy-net             # ghproxy.net 加速镜像
 use pm -- official                # 官方源
 use init                          # 初始化（会启用已选加速）
 use init -- lite                  # 尝鲜版
@@ -287,7 +228,6 @@ configs/windows/
 scoop mirror                      # 交互选择（↑↓ Select  Enter Confirm  Esc/Ctrl+C Cancel；回车选中当前 * 则直接退出）
 scoop mirror status               # 显示当前镜像与下载规则
 scoop mirror ghproxy              # 直接切换到 gh-proxy.com
-scoop mirror ghproxy-net          # 直接切换到 ghproxy.net
 scoop mirror official             # 恢复官方源
 ```
 <!-- END GENERATED GITHUB ACCEL SCOOP MIRROR -->

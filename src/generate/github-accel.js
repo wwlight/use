@@ -143,8 +143,8 @@ function hostLabel(prefix) {
   }
 }
 
-/** README advertises at most this many accel mirrors; code configs carry them all. */
-const README_MAX_MIRRORS = 2;
+/** README advertises the default accel mirror; code configs carry them all. */
+const README_MAX_MIRRORS = 1;
 
 function padComment(command, width) {
   return command.padEnd(width);
@@ -193,51 +193,27 @@ function readmeDocs(mirrors) {
     '',
     '## 一键安装',
     '',
-    '### macos · 交互选择',
+    '### macos',
     '',
     commandVariants(`${useBase}/install.sh`, shown, {
       language: 'sh',
       command: (url, accel) => shInstallCommand(url, accel, null),
     }),
     '',
-    '### macos · 尝鲜版',
-    '',
-    commandVariants(`${useBase}/install.sh`, shown, {
-      language: 'sh',
-      command: (url, accel) => shInstallCommand(url, accel, 'lite'),
-    }),
-    '',
-    '### macos · 完整版',
-    '',
-    commandVariants(`${useBase}/install.sh`, shown, {
-      language: 'sh',
-      command: (url, accel) => shInstallCommand(url, accel, 'full'),
-    }),
+    '指定版本时在命令后加 `lite` 或 `full`，例如 `bash -s -- lite`。',
     '',
     '### windows · 执行策略',
     '',
     codeBlock('powershell', 'Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser'),
     '',
-    '### windows · 交互选择',
+    '### windows',
     '',
     commandVariants(`${useBase}/install.ps1`, shown, {
       language: 'powershell',
       command: (url, accel) => psInstallCommand(url, accel, null),
     }),
     '',
-    '### windows · 尝鲜版',
-    '',
-    commandVariants(`${useBase}/install.ps1`, shown, {
-      language: 'powershell',
-      command: (url, accel) => psInstallCommand(url, accel, 'lite'),
-    }),
-    '',
-    '### windows · 完整版',
-    '',
-    commandVariants(`${useBase}/install.ps1`, shown, {
-      language: 'powershell',
-      command: (url, accel) => psInstallCommand(url, accel, 'full'),
-    }),
+    "指定版本时设置 `$env:USE_PROFILE='lite'` 或 `'full'`。",
   ];
   return sections.join('\n');
 }
@@ -275,7 +251,7 @@ export function checkGithubAccelGenerated(root = projectRoot()) {
   if (changed.some(Boolean)) {
     return {
       ok: false,
-      reason: 'Generated GitHub acceleration content is stale; run: use generate github-accel',
+      reason: 'GitHub 加速生成内容已过期；请执行 use generate github-accel',
     };
   }
   return { ok: true };

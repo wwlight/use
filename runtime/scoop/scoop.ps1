@@ -65,6 +65,65 @@ function _scoop_require_node {
   return $false
 }
 
+function _scoop_core_repo {
+  if ([string]::IsNullOrWhiteSpace($env:SCOOP)) { return $null }
+  return (Join-Path $env:SCOOP 'apps\scoop\current')
+}
+
+function _scoop_quote_git_filter_path {
+  param([string]$Path)
+  return ('"' + ($Path -replace '\\', '/') + '"')
+}
+
+function _scoop_download_has_hook {
+  $repo = _scoop_core_repo
+  if (-not $repo) { return $false }
+  $download = Join-Path $repo 'lib\download.ps1'
+  if (-not (Test-Path -LiteralPath $download)) { return $false }
+  $text = [System.IO.File]::ReadAllText($download)
+  if ($text.Contains('# >>> scoop-mirror-accel')) { return $false }
+  if (-not $text.Contains('# >>> scoop-mirror')) { return $false }
+  if (-not $text.Contains('# <<< scoop-mirror')) { return $false }
+  if (-not ($text.Contains('mirror\hook.ps1') -or $text.Contains('mirror/hook.ps1'))) { return $false }
+  return ($text.Contains('XDG_CONFIG_HOME') -or $text.Contains('.config\scoop') -or $text.Contains('.config/scoop'))
+}
+
+function _scoop_mirror_is_healthy {
+  $cli = _scoop_mirror_cli
+  if (-not (Test-Path -LiteralPath $cli)) { return $false }
+  if (-not (_scoop_download_has_hook)) { return $false }
+  $node = Get-Command node.exe -ErrorAction SilentlyContinue
+  if (-not $node) { return $false }
+  $repo = _scoop_core_repo
+  if (-not $repo -or -not (Test-Path -LiteralPath (Join-Path $repo '.git'))) { return $false }
+  $clean = (_scoop_quote_git_filter_path $node.Source) + ' ' + (_scoop_quote_git_filter_path $cli) + ' clean'
+  $smudge = (_scoop_quote_git_filter_path $node.Source) + ' ' + (_scoop_quote_git_filter_path $cli) + ' smudge'
+  $gotClean = [string](git -C $repo config --local --get filter.scoop-mirror.clean 2>$null)
+  $gotSmudge = [string](git -C $repo config --local --get filter.scoop-mirror.smudge 2>$null)
+  $gotRequired = [string](git -C $repo config --local --get filter.scoop-mirror.required 2>$null)
+  if ($gotClean.Trim() -ne $clean) { return $false }
+  if ($gotSmudge.Trim() -ne $smudge) { return $false }
+  if ($gotRequired.Trim() -ne 'true') { return $false }
+  $attributes = Join-Path $repo '.git\info\attributes'
+  if (-not (Test-Path -LiteralPath $attributes)) { return $false }
+  $ready = $false
+  foreach ($line in [System.IO.File]::ReadAllLines($attributes)) {
+    if ($line -match '^\s*lib/download\.ps1\s+filter=scoop-mirror\b' -and $line -notmatch 'filter=scoop-mirror-accel\b') {
+      $ready = $true
+      break
+    }
+  }
+  return $ready
+}
+
+function _scoop_worktree_dirty_text {
+  $repo = _scoop_core_repo
+  if (-not $repo) { return 'Scoop Git repository not found' }
+  $output = git -C $repo status --porcelain --untracked-files=no 2>&1
+  if ($LASTEXITCODE -ne 0) { return 'Could not verify the Scoop Git worktree' }
+  return ([string]($output | Out-String)).Trim()
+}
+
 # Presence: required = fail if cli missing (preflight); optional = skip if undeployed (post-update).
 function _scoop_run_mirror_repair {
   param([ValidateSet('required', 'optional')][string]$Presence = 'required')
@@ -73,6 +132,16 @@ function _scoop_run_mirror_repair {
     if ($Presence -eq 'required') {
       $host.ui.WriteErrorLine("scoop: mirror helper not found at $cli")
       $global:LASTEXITCODE = 1
+    }
+    return
+  }
+  if (_scoop_mirror_is_healthy) {
+    if ($Presence -eq 'required') {
+      $dirty = _scoop_worktree_dirty_text
+      if (-not [string]::IsNullOrWhiteSpace($dirty)) {
+        $host.ui.WriteErrorLine("Scoop has unrelated tracked changes; refusing to start a package operation:`n$dirty")
+        $global:LASTEXITCODE = 1
+      }
     }
     return
   }
@@ -200,17 +269,10 @@ function _scoop_mirror_bucket_repo {
     [Parameter(Mandatory)][string]$Name,
     [string]$Repo = ''
   )
-  $cli = _scoop_mirror_cli
-  if (-not (Test-Path -LiteralPath $cli)) { return $null }
-  if (-not (Get-Command node.exe -ErrorAction SilentlyContinue)) { return $null }
-  $output = if ([string]::IsNullOrWhiteSpace($Repo)) {
-    & node.exe $cli bucket-repo $Name 2>$null
-  }
-  else {
-    & node.exe $cli bucket-repo $Name $Repo 2>$null
-  }
-  if ($LASTEXITCODE -ne 0) { return $null }
-  $url = [string]($output | Select-Object -Last 1)
+  $shared = Join-Path (_scoop_config_dir) 'mirror\shared.ps1'
+  if (-not (Test-Path -LiteralPath $shared)) { return $null }
+  . $shared
+  $url = Get-ScoopMirrorBucketRepoUrl -Name $Name -Repo $Repo
   if ([string]::IsNullOrWhiteSpace($url)) { return $null }
   return $url.Trim()
 }

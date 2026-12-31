@@ -318,7 +318,7 @@ update_repo() {
   if ! command -v git >/dev/null 2>&1; then
     error "Git is required to update an existing repository checkout"
   fi
-  # Old checkouts have no command file. A real failure still falls back, with its error visible.
+  # Old checkouts have no command file.
   if [ ! -f "$target/src/commands/repo-update.js" ]; then
     warn "repo-update unavailable in this checkout; using legacy update..."
   elif node "$target/src/cli.js" repo-update "$target"; then
@@ -327,7 +327,7 @@ update_repo() {
     if [ -n "$(git -C "$target" status --porcelain --untracked-files=no 2>/dev/null)" ]; then
       error "Checkout has uncommitted changes; commit or stash them before update"
     fi
-    warn "repo-update failed; using legacy update..."
+    error "Failed to update repository checkout"
   fi
   while IFS= read -r url; do
     [ -n "$url" ] || continue

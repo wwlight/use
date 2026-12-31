@@ -88,7 +88,7 @@ export function checkBrewMirrorGenerated(root = projectRoot()) {
   if (normalizeEol(currentCatalog) !== normalizeEol(expectedCatalog)) {
     return {
       ok: false,
-      reason: 'Generated brew mirror catalog is stale; run: use generate brew-mirror',
+      reason: 'Homebrew 镜像目录已过期；请执行 use generate brew-mirror',
     };
   }
   return { ok: true };

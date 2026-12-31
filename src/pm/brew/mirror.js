@@ -11,7 +11,7 @@ import {
 import { step, success, warn } from '../../core/log.js';
 import { loadManifest } from '../../core/manifest.js';
 import { deployRuntimeFiles, staleRuntimeFiles } from '../../core/runtime-deploy.js';
-import { sharedLibPlan } from '../../core/runtime-lib.js';
+import { RUNTIME_SHARED_LIB, sharedLibPlan } from '../../core/runtime-lib.js';
 const BEGIN = '# >>> use-homebrew';
 const END = '# <<< use-homebrew';
 function brewConfigDir() {
@@ -178,7 +178,11 @@ function brewRuntimePlan(root = projectRoot()) {
   const helper = path.join(root, 'runtime/brew/mirror-cli.zsh');
   const menuCli = path.join(root, 'runtime/brew/mirror-menu.js');
   const libDir = path.join(target, 'lib');
-  const uiPlan = sharedLibPlan(root, libDir, (name) => name !== 'mirror-url.js');
+  const uiPlan = sharedLibPlan(
+    root,
+    libDir,
+    RUNTIME_SHARED_LIB.filter((name) => name !== 'mirror-url.js'),
+  );
   const sources = [catalog, helper, menuCli];
   for (const src of [...sources, ...uiPlan.map((item) => item.src)]) {
     if (!fs.existsSync(src)) throw new Error(`Homebrew runtime file not found: ${src}`);

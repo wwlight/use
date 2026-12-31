@@ -34,13 +34,13 @@ export async function runGenerateCommand(args = []) {
   if (clean[0] === '-h' || clean[0] === '--help' || clean[0] === 'help') {
     console.log(
       [
-        'Usage: use generate [all|<target>]',
+        '用法：use generate [all|<target>]',
         '',
-        'Regenerate files derived from the manifests:',
-        '  all            Generate every target',
+        '按清单重新生成派生文件：',
+        '  all            生成全部目标',
         ...GENERATORS.map((item) => `  ${item.value.padEnd(14)} ${item.detail}`),
         '',
-        'Run without a target to choose interactively.',
+        '不传目标时进入交互选择。',
       ].join('\n'),
     );
     return 0;

@@ -74,6 +74,37 @@ function safeHost(url) {
   }
 }
 
+function checkoutHasCommits(dir) {
+  return (
+    spawnSync('git', ['-C', dir, 'rev-parse', '--verify', 'HEAD'], { stdio: 'ignore' }).status === 0
+  );
+}
+
+/** Zip heals have no commits; a matching origin/main tree means the files were not edited. */
+function zipCheckoutMatchesOriginHistory(dir) {
+  const indexFile = path.join(dir, '.git', 'use-repo-update-index');
+  const env = { ...process.env, GIT_INDEX_FILE: indexFile };
+  try {
+    const add = spawnSync('git', ['-C', dir, 'add', '-A'], { env, stdio: 'ignore' });
+    if (add.status !== 0) throw new Error('Could not read zip checkout files');
+    const tree = spawnSync('git', ['-C', dir, 'write-tree'], { env, encoding: 'utf8' });
+    if (tree.status !== 0) throw new Error('Could not fingerprint zip checkout');
+    const want = String(tree.stdout || '').trim();
+    const list = spawnSync('git', ['-C', dir, 'rev-list', 'origin/main'], { encoding: 'utf8' });
+    if (list.status !== 0) throw new Error('Could not read origin/main history');
+    for (const commit of String(list.stdout || '').split(/\r?\n/)) {
+      if (!commit) continue;
+      const got = spawnSync('git', ['-C', dir, 'rev-parse', `${commit}^{tree}`], {
+        encoding: 'utf8',
+      });
+      if (got.status === 0 && String(got.stdout || '').trim() === want) return true;
+    }
+    return false;
+  } finally {
+    fs.rmSync(indexFile, { force: true });
+  }
+}
+
 /**
  * Update the checkout at `targetDir` (default: project root) to origin/main.
  * Returns 0 on success. Non-git (zip) checkouts are healed into git first.
@@ -92,6 +123,9 @@ export async function runRepoUpdateCommand(targetDir = projectRoot()) {
   }
   if (!(await fetchOriginMain(abs))) {
     throw new Error('Failed to fetch remote repository');
+  }
+  if (!checkoutHasCommits(abs) && !zipCheckoutMatchesOriginHistory(abs)) {
+    throw new Error('Zip checkout has local changes; copy them aside before repo-update');
   }
   const reset = await runGitAsync(abs, ['reset', '--hard', 'origin/main']);
   if (!reset.ok) {

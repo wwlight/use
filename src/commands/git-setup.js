@@ -48,6 +48,7 @@ export async function runGitSetupCommand(_args = [], _options = {}) {
   const git = loadManifest('common').git ?? {};
   gitConfig(['init.defaultBranch', String(git.defaultBranch ?? 'main')]);
   gitConfig(['core.ignorecase', String(git.ignorecase ?? false)]);
+  gitConfig(['pull.rebase', String(git.pullRebase ?? true)]);
   gitConfig(['--replace-all', 'safe.directory', String(git.safeDirectory ?? '*')]);
   gitConfig(['credential.helper', credentialHelper(git)]);
   if (hasGitIdentity()) {

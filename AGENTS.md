@@ -6,10 +6,10 @@
 
 1. 确定改动面：`manifests/`、`src/`、`runtime/`、`install.sh` / `install.ps1`、`configs/`、`assets/`。
 2. 若该改动面有对应分支文档，先阅读该文档。
-3. 若改动了生成物来源，先执行对应 generate 或 backup，再执行 `pnpm test`。
+3. 若改动了生成物来源，先执行对应 generate 或 backup，再执行 `vpr test`。
 4. 若改动了本机 helper，或改动了需同步到本机的生成配置，在汇报中写明 `use pm` 或 `use sync restore`。
 
-完成：`pnpm test` 通过；生成物已按来源重新生成；需再部署或再同步的命令已写入汇报。
+完成：`vpr test` 通过；生成物已按来源重新生成；需再部署或再同步的命令已写入汇报。
 
 ## 地图
 
@@ -52,4 +52,4 @@
 
 ## 环境
 
-日常命令使用 `use`。仓库检查与格式化使用 `pnpm test` 与 `vp fmt`。
+日常命令使用 `use`。仓库检查与格式化使用 `vpr test` 与 `vpr fmt`。

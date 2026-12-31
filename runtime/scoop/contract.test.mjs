@@ -25,6 +25,7 @@ const ps51Sources = [
   'runtime/scoop/bootstrap/utils.ps1',
   'runtime/scoop/mirror/hook.ps1',
   'runtime/scoop/mirror/shared.ps1',
+  'runtime/scoop/mirror/bucket-repo.ps1',
   'runtime/scoop/services/cli.ps1',
   'runtime/scoop/scoop.ps1',
 ];
@@ -162,9 +163,17 @@ assert.match(scoopPs, /_scoop_config_dir/);
 assert.match(scoopPs, /mirror\\cli\.js/);
 assert.match(scoopPs, /services\\cli\.ps1/);
 assert.match(scoopPs, /_scoop_mirror_bucket_repo/);
-assert.match(scoopPs, /bucket-repo/);
+assert.match(scoopPs, /_scoop_mirror_is_healthy/);
+assert.match(scoopPs, /Get-ScoopMirrorBucketRepoUrl/);
+assert.match(scoopPs, /node\.exe \$cli repair/);
 assert.match(read('runtime/scoop/mirror/cli.js'), /bucket-repo/);
+assert.match(read('runtime/scoop/mirror/shared.ps1'), /function Get-ScoopMirrorBucketRepoUrl/);
+assert.match(read('runtime/scoop/mirror/bucket-repo.ps1'), /Get-ScoopMirrorBucketRepoUrl/);
+assert.match(read('src/pm/scoop/deploy.js'), /bucket-repo\.ps1/);
 assert.match(read('configs/windows/scoop/scoop.zsh'), /_scoop_mirror_bucket_repo/);
+assert.match(read('configs/windows/scoop/scoop.zsh'), /_scoop_mirror_is_healthy/);
+assert.match(read('configs/windows/scoop/scoop.zsh'), /bucket-repo\.ps1/);
+assert.match(read('configs/windows/scoop/scoop.zsh'), /node "\$cli" repair/);
 assert.ok(
   !/\[Parameter\([^\]]*ValueFromRemainingArguments/.test(read('runtime/scoop/services/cli.ps1')),
 );
@@ -215,6 +224,7 @@ assert.equal(windowsManifest.scoopBackup, 'configs/windows/scoop/backup.json');
 
 assert.match(read('src/cli.js'), /pm\/scoop\/index\.js/);
 assert.match(read('src/cli.js'), /pm\/brew\/index\.js/);
-assert.match(read('src/pm/restore.js'), /scoop\/import\.js/);
+assert.match(read('src/commands/init.js'), /scoop\/import\.js/);
+assert.match(read('src/commands/setup.js'), /scoop\/import\.js/);
 
 console.log('runtime/scoop/contract.test.mjs: ok');

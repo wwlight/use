@@ -16,6 +16,7 @@
     "credentialHelper": "",
     "defaultBranch": "main",
     "ignorecase": false,
+    "pullRebase": true,
     "safeDirectory": "*"
   },
   "sync": {

@@ -2,7 +2,8 @@ import path from 'node:path';
 import { info, step, success } from '../core/log.js';
 import { loadManifest } from '../core/manifest.js';
 import { projectRoot } from '../core/paths.js';
-import { restoreBrewPackages, restoreScoopPackages } from '../pm/restore.js';
+import { restoreBrewPackages } from '../pm/brew/index.js';
+import { restoreScoopPackages } from '../pm/scoop/import.js';
 /** Restore the full package list from the repository. */
 export async function runSetupCommand(platform, _args = []) {
   const root = projectRoot();

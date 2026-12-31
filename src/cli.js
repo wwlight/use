@@ -1,10 +1,6 @@
 import { error, handleFatalError } from './core/log.js';
-import {
-  detectPlatform,
-  markCliInteractive,
-  requirePlatform,
-  stripArgSeparator,
-} from './core/platform.js';
+import { detectPlatform, markCliInteractive, requirePlatform } from './core/platform.js';
+import { stripDashArgs } from './core/args.js';
 import { runBackupCommand } from './commands/backup.js';
 import { runGitSetupCommand } from './commands/git-setup.js';
 import { runInitCommand } from './commands/init.js';
@@ -97,7 +93,7 @@ async function main() {
   }
   // Strip every "--" first. Windows PowerShell 5.1 may insert/shift a bare "--"
   // (especially via node.ps1 shims) so argv[2] is not the real task.
-  const tokens = stripArgSeparator(process.argv.slice(2));
+  const tokens = stripDashArgs(process.argv.slice(2));
   const task = tokens[0];
   const args = tokens.slice(1);
   if (!task || task === 'help' || task === '-h' || task === '--help') {

@@ -11,12 +11,12 @@ const LOCK_REPO = 'configs/common/agents/skill-lock.json';
 
 export function formatSkillsUsage() {
   return [
-    'Usage: use skills',
+    '用法：use skills',
     '',
-    'Remove ~/.agents/skills directories that are not in the lock,',
-    'then update global skills with `skills update -g -y`.',
+    '删除锁文件之外的 ~/.agents/skills 目录，',
+    '然后执行 `skills update -g -y` 更新全局 skill。',
     '',
-    'Examples:',
+    '示例：',
     '  use skills',
   ].join('\n');
 }
@@ -34,19 +34,19 @@ export function readSkillLock(lockPath) {
   try {
     raw = fs.readFileSync(lockPath, 'utf8');
   } catch (err) {
-    if (err?.code === 'ENOENT') throw new Error(`Skill lock not found: ${lockPath}`);
+    if (err?.code === 'ENOENT') throw new Error(`未找到 Skill 锁：${lockPath}`);
     throw err;
   }
   let parsed;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error(`Skill lock is not valid JSON: ${lockPath}`);
+    throw new Error(`Skill 锁不是有效 JSON：${lockPath}`);
   }
   const skills = parsed?.skills;
   if (!skills || typeof skills !== 'object' || Array.isArray(skills))
-    throw new Error(`Skill lock is missing a skills object: ${lockPath}`);
-  if (Object.keys(skills).length === 0) throw new Error(`Skill lock has no skills: ${lockPath}`);
+    throw new Error(`Skill 锁缺少 skills 对象：${lockPath}`);
+  if (Object.keys(skills).length === 0) throw new Error(`Skill 锁没有 skills：${lockPath}`);
   return skills;
 }
 

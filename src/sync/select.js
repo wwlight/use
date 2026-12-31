@@ -1,16 +1,13 @@
-#!/usr/bin/env node
 /**
  * Terminal multi-select using only Node built-ins, modeled after @clack/core.
  */
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
-import path from 'node:path';
 import readline from 'node:readline';
-import { fileURLToPath } from 'node:url';
 import { menuChoicePageSize, menuWindow, terminalColumns } from '../lib/menu-viewport.js';
 import { truncateWidth } from '../lib/string-width.js';
 import { openTerminal } from '../lib/tty-term.js';
-import { canceled, formatStepTitle, writeCanceled } from '../core/log.js';
+import { formatStepTitle, writeCanceled } from '../core/log.js';
 import { formatLocalDisplay, formatRepoDisplay } from './pairs.js';
 /** blank + title + blank + blank + hint (+ optional blank + error) */
 const MENU_CHROME_LINES = 5;
@@ -304,26 +301,5 @@ export async function runSyncSelectPrompt({ direction, rawLines, outPath }) {
     return defaultLines;
   } finally {
     term.close();
-  }
-}
-const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isCli) {
-  const direction = process.argv[2];
-  const pairsPath = process.argv[3];
-  const outPath = process.argv[4];
-  if (!direction || !pairsPath) {
-    console.error('Usage: node src/sync/select.js <1|2> <pairs-file> [out-file]');
-    process.exit(1);
-  }
-  const rawLines = fs.readFileSync(pairsPath, 'utf8').trim().split('\n').filter(Boolean);
-  try {
-    await runSyncSelectPrompt({ direction, rawLines, outPath });
-  } catch (err) {
-    if (err.code === 'CANCELLED') {
-      if (!err.printed) canceled();
-      process.exit(130);
-    }
-    console.error(err?.message || String(err));
-    process.exit(1);
   }
 }

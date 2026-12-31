@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { stripArgSeparator } from './platform.js';
+import { stripDashArgs } from './args.js';
 export function exitStatus(result) {
   return result?.status ?? 1;
 }
@@ -37,7 +37,7 @@ export function runCommand(command, args, opts = {}) {
   });
 }
 export function runPwsh(scriptPath, args = [], cwd) {
-  const cleanArgs = stripArgSeparator(args);
+  const cleanArgs = stripDashArgs(args);
   const pwshArgs = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath, ...cleanArgs];
   let result = runCommand('pwsh', pwshArgs, { cwd });
   if (result.error && result.error.code === 'ENOENT') {

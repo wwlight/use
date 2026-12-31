@@ -318,3 +318,41 @@ function ConvertTo-ScoopMirrorUrl {
     if ($idx -ge $candidates.Count) { $idx = $candidates.Count - 1 }
     return $candidates[$idx]
 }
+
+# Git remotes: strip known prefixes, rewrite GitHub hosts, leave other hosts bare.
+function ConvertTo-ScoopMirrorGitUrl {
+    param([string]$Url)
+
+    if ([string]::IsNullOrWhiteSpace($Url)) { return $Url }
+
+    $cfg = Get-ScoopMirrorAccelConfig
+    if (-not $cfg) { return $Url }
+
+    $bare = Strip-ScoopMirrorAccelPrefix -Url $Url.Trim() -Prefixes $cfg.Prefixes
+    if (-not (Test-ScoopMirrorAccelHost -Url $bare -Hosts $cfg.GithubHosts)) {
+        return $bare
+    }
+    $active = [string]$cfg.ActivePrefix
+    if ([string]::IsNullOrWhiteSpace($active)) { return $bare }
+    return ($active + $bare)
+}
+
+function Get-ScoopMirrorBucketRepoUrl {
+    param(
+        [Parameter(Mandatory = $true)][string]$Name,
+        [string]$Repo = ''
+    )
+
+    $repo = [string]$Repo
+    if ([string]::IsNullOrWhiteSpace($repo)) {
+        if ([string]::IsNullOrWhiteSpace($env:SCOOP)) { return '' }
+        $bucketsJson = Join-Path $env:SCOOP 'apps\scoop\current\buckets.json'
+        if (-not (Test-Path -LiteralPath $bucketsJson)) { return '' }
+        $known = Get-Content -LiteralPath $bucketsJson -Raw -Encoding UTF8 | ConvertFrom-Json
+        $prop = $known.PSObject.Properties[$Name]
+        if (-not $prop) { return '' }
+        $repo = [string]$prop.Value
+    }
+    if ([string]::IsNullOrWhiteSpace($repo)) { return '' }
+    return (ConvertTo-ScoopMirrorGitUrl -Url $repo)
+}

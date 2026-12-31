@@ -16,13 +16,8 @@ export const RUNTIME_SHARED_LIB = [
   'tty-term.js',
   'mirror-url.js',
 ];
-/**
- * Build the deploy targets for a runtime lib dir from the shared list.
- * filterFn receives each file name and returns true to include it.
- */
-export function sharedLibPlan(root, targetLibDir, filterFn) {
-  const names =
-    typeof filterFn === 'function' ? RUNTIME_SHARED_LIB.filter(filterFn) : RUNTIME_SHARED_LIB;
+/** Build the deploy targets for a runtime lib dir from the shared list. */
+export function sharedLibPlan(root, targetLibDir, names = RUNTIME_SHARED_LIB) {
   return names.map((name) => ({
     src: path.join(root, 'src', 'lib', name),
     dest: path.join(targetLibDir, name),

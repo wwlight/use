@@ -6,7 +6,12 @@ import path from 'node:path';
 import { runCommand, exitStatus } from '../../core/exec.js';
 import { canceled, info, skip, step, success, warn } from '../../core/log.js';
 import { formatPmUsage } from '../../core/usage.js';
-import { hasMirror, loadManifest, mirrorInstallMode } from '../../core/manifest.js';
+import {
+  hasMirror,
+  loadManifest,
+  mirrorInstallMode,
+  resolveProfileArtifact,
+} from '../../core/manifest.js';
 import { projectRoot } from '../../core/paths.js';
 import { formatAlignedChoices, runMenuSelect } from '../../lib/menu-select.js';
 import { canOpenTerminal } from '../../lib/tty-term.js';
@@ -145,6 +150,13 @@ function disableBrewAnalytics(brew, env) {
   else warn('Could not disable Homebrew analytics');
 }
 /** Apply the active mirror env and run the real brew binary. */
+export function restoreBrewPackages(root, profile) {
+  const brewfile = resolveProfileArtifact('macos', profile);
+  const file = path.join(root, brewfile);
+  if (!fs.existsSync(file)) throw new Error(`Brewfile not found: ${file}`);
+  const status = runBrew(['bundle', 'install', `--file=${file}`], root);
+  if (status !== 0) throw new Error('Brewfile dependency installation failed!');
+}
 export function runBrew(args, cwd = projectRoot()) {
   const brew = findBrewBinary();
   if (!brew) throw new Error('brew not found; run use pm first');
