@@ -2,322 +2,190 @@
     "buckets": [
         {
             "Name": "main",
-            "Source": "https://github.com/ScoopInstaller/Main",
-            "Updated": "2026-12-29T12:35:23+08:00",
-            "Manifests": 1768
+            "Source": "https://github.com/ScoopInstaller/Main"
         },
         {
             "Name": "extras",
-            "Source": "https://github.com/ScoopInstaller/Extras",
-            "Updated": "2026-12-29T12:34:12+08:00",
-            "Manifests": 2484
+            "Source": "https://github.com/ScoopInstaller/Extras"
         },
         {
             "Name": "versions",
-            "Source": "https://github.com/ScoopInstaller/Versions",
-            "Updated": "2026-12-29T11:04:42+08:00",
-            "Manifests": 653
+            "Source": "https://github.com/ScoopInstaller/Versions"
         },
         {
             "Name": "nerd-fonts",
-            "Source": "https://github.com/matthewjberger/scoop-nerd-fonts",
-            "Updated": "2026-11-27T07:37:52+08:00",
-            "Manifests": 367
+            "Source": "https://github.com/matthewjberger/scoop-nerd-fonts"
         },
         {
             "Name": "tools3000",
-            "Source": "https://github.com/yuan278501381/Tools3000",
-            "Updated": "2026-12-27T02:16:05+08:00",
-            "Manifests": 1
+            "Source": "https://github.com/yuan278501381/Tools3000"
         }
     ],
     "apps": [
         {
             "Name": "7zip",
-            "Version": "26.06",
-            "Source": "main",
-            "Updated": "2026-11-10T22:07:55.5667906+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "aria2",
-            "Version": "1.37.0-1",
-            "Source": "main",
-            "Updated": "2026-08-04T22:47:41.8511321+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "btop",
-            "Version": "1.0.5",
-            "Source": "main",
-            "Updated": "2025-11-22T09:58:15.0577303+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "clash-party",
-            "Version": "2.0.6",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:06:36.8958702+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "clink",
-            "Version": "1.9.38",
-            "Source": "main",
-            "Updated": "2026-12-29T13:06:45.7104552+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "cursor",
-            "Version": "3.36.17",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:09:05.2640327+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "cursor-cli",
-            "Version": "2026.12.23-045d656",
-            "Source": "main",
-            "Updated": "2026-12-29T13:07:03.1005236+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "dark",
-            "Version": "3.14.1",
-            "Source": "main",
-            "Updated": "2025-07-11T22:31:42.533029+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "dbeaver",
-            "Version": "26.3.1",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:20:31.7028123+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "eza",
-            "Version": "0.23.5",
-            "Source": "main",
-            "Updated": "2026-07-12T20:24:28.4846611+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "FiraCode-NF",
-            "Version": "3.5.1",
-            "Source": "nerd-fonts",
-            "Updated": "2026-08-28T22:06:54.2167141+08:00",
-            "Info": ""
+            "Source": "nerd-fonts"
         },
         {
             "Name": "FiraCode-NF-Mono",
-            "Version": "3.5.1",
-            "Source": "nerd-fonts",
-            "Updated": "2026-08-28T22:07:14.0308367+08:00",
-            "Info": ""
+            "Source": "nerd-fonts"
         },
         {
             "Name": "fzf",
-            "Version": "0.77.0",
-            "Source": "main",
-            "Updated": "2026-12-29T13:20:42.3292892+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "gh",
-            "Version": "2.108.0",
-            "Source": "main",
-            "Updated": "2026-12-29T13:20:51.7859778+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "git",
-            "Version": "2.52.0",
             "Source": "main",
-            "Updated": "2025-11-26T21:05:33.3396295+08:00",
             "Info": "Held package"
         },
         {
             "Name": "googlechrome",
-            "Version": "159.0.8154.113",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:21:34.5010182+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "gping",
-            "Version": "1.21.0",
-            "Source": "main",
-            "Updated": "2026-10-11T07:34:27.9920796+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "innounp",
-            "Version": "2.72.0",
-            "Source": "main",
-            "Updated": "2026-12-03T14:11:29.4093241+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "localsend",
-            "Version": "1.19.1",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:21:46.9119661+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "LXGWWenKaiMono",
-            "Version": "1.530",
-            "Source": "nerd-fonts",
-            "Updated": "2026-11-12T10:33:33.4500392+08:00",
-            "Info": ""
+            "Source": "nerd-fonts"
         },
         {
             "Name": "Maple-Mono-NF-CN",
-            "Version": "7.9",
-            "Source": "nerd-fonts",
-            "Updated": "2026-01-05T12:23:00.3051742+08:00",
-            "Info": ""
+            "Source": "nerd-fonts"
         },
         {
             "Name": "mise",
-            "Version": "2026.12.21",
-            "Source": "main",
-            "Updated": "2026-12-29T13:22:16.5684782+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "Monaspace-NF-Mono",
-            "Version": "3.5.1",
-            "Source": "nerd-fonts",
-            "Updated": "2026-08-28T22:17:40.7799728+08:00",
-            "Info": ""
+            "Source": "nerd-fonts"
         },
         {
             "Name": "motrix",
-            "Version": "2.7.2",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:22:53.826445+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "mysql",
-            "Version": "26.10.0.1",
-            "Source": "main",
-            "Updated": "2026-12-03T14:21:29.9018118+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "nginx",
-            "Version": "1.31.11",
-            "Source": "main",
-            "Updated": "2026-12-29T13:23:00.4377509+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "obsidian",
-            "Version": "1.16.2",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:23:49.025099+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "onefetch",
-            "Version": "3.6.0",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:23:57.3732209+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
-            "Name": "opencode2",
-            "Version": "2.6.7",
-            "Source": "versions",
-            "Updated": "2026-12-29T13:24:20.4327383+08:00",
-            "Info": ""
+            "Name": "opencode",
+            "Source": "main"
         },
         {
             "Name": "orca-ide",
-            "Version": "1.4.326",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:26:06.6720398+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "picgo",
-            "Version": "3.1.0",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:26:47.2188669+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "starship",
-            "Version": "1.28.1",
-            "Source": "main",
-            "Updated": "2026-12-29T13:26:54.8947379+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "switchhosts",
-            "Version": "5.0.4",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:27:06.4428047+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "tealdeer",
-            "Version": "1.9.1",
-            "Source": "main",
-            "Updated": "2026-11-12T11:17:43.1399529+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "tools3000",
-            "Version": "1.7.25",
-            "Source": "tools3000",
-            "Updated": "2026-12-29T13:27:27.9604153+08:00",
-            "Info": ""
+            "Source": "tools3000"
         },
         {
             "Name": "uv",
-            "Version": "0.14.0",
-            "Source": "main",
-            "Updated": "2026-12-29T13:27:41.343723+08:00",
-            "Info": ""
+            "Source": "main"
         },
         {
             "Name": "vcredist2022",
-            "Version": "14.52.37029.0",
-            "Source": "extras",
-            "Updated": "2026-11-12T11:21:42.3145123+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "wechat",
-            "Version": "4.2.2.13",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:28:56.5609877+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "winrar",
-            "Version": "7.30",
-            "Source": "extras",
-            "Updated": "2026-12-29T13:29:12.7041367+08:00",
-            "Info": ""
+            "Source": "extras"
         },
         {
             "Name": "winsw-pre",
-            "Version": "3.0.0-alpha.11",
-            "Source": "versions",
-            "Updated": "2026-07-03T03:32:52.1073187+08:00",
-            "Info": ""
+            "Source": "versions"
         },
         {
             "Name": "zoxide",
-            "Version": "0.11.0",
-            "Source": "main",
-            "Updated": "2026-12-09T12:38:16.2844248+08:00",
-            "Info": ""
+            "Source": "main"
         }
     ]
 }
