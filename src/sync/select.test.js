@@ -8,7 +8,9 @@ import {
   isToggleKey,
 } from './select.js';
 import {
+  isRecoverAction,
   isSyncDirection,
+  normalizeSyncAction,
   normalizeSyncDirection,
   SYNC_DIRECTION_BACKUP,
   SYNC_DIRECTION_CHOICES,
@@ -22,12 +24,15 @@ test('sync direction helpers', () => {
   assert.equal(isSyncDirection('restore'), true);
   assert.equal(isSyncDirection('BACKUP'), true);
   assert.equal(isSyncDirection('3'), false);
+  assert.equal(isRecoverAction('3'), true);
+  assert.equal(isRecoverAction('recover'), true);
+  assert.equal(normalizeSyncAction('recover'), 'recover');
   assert.equal(normalizeSyncDirection('1'), SYNC_DIRECTION_BACKUP);
   assert.equal(normalizeSyncDirection('backup'), SYNC_DIRECTION_BACKUP);
   assert.equal(normalizeSyncDirection('2'), SYNC_DIRECTION_RESTORE);
   assert.equal(normalizeSyncDirection('restore'), SYNC_DIRECTION_RESTORE);
   assert.equal(normalizeSyncDirection('nope'), null);
-  assert.equal(SYNC_DIRECTION_CHOICES.length, 2);
+  assert.equal(SYNC_DIRECTION_CHOICES.length, 3);
   assert.ok(SYNC_DIRECTION_HINT.includes('备份配置'));
   assert.ok(SYNC_DIRECTION_HINT.includes('backup'));
   assert.ok(SYNC_DIRECTION_HINT.includes('restore'));

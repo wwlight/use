@@ -4,8 +4,16 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { projectRoot } from '../core/paths.js';
-import { backupFile, copyFileDataOnly, syncDirectory } from '../core/copy.js';
+import {
+  backupDate,
+  backupDirectory,
+  backupFile,
+  copyFileDataOnly,
+  pruneBackups,
+  syncDirectory,
+} from '../core/copy.js';
 import { runConfigSync } from './engine.js';
+import { listLocalBackups, recoverDestAbs, restoreLocalBackup } from './recover.js';
 
 test('copyFileDataOnly copies bytes and supports utf8Bom', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-copy-'));
@@ -76,14 +84,139 @@ test('backupFile versions existing locals', async () => {
     const target = path.join(root, 'settings.json');
     const backupDir = path.join(root, 'backup');
     fs.writeFileSync(target, '{"a":1}\n');
-    const first = await backupFile(target, backupDir);
-    const second = await backupFile(target, backupDir);
+    const first = await backupFile(target, backupDir, 'settings');
+    const second = await backupFile(target, backupDir, 'settings');
     assert.ok(first);
     assert.ok(second);
     assert.notEqual(first, second);
     assert.equal(fs.readFileSync(path.join(backupDir, first), 'utf8'), '{"a":1}\n');
-    assert.equal(await backupFile(path.join(root, 'missing'), backupDir), null);
+    const nested = path.join(root, '.config', 'ghostty', 'config');
+    fs.mkdirSync(path.dirname(nested), { recursive: true });
+    fs.writeFileSync(nested, 'font-size = 15\n');
+    const nestedBak = await backupFile(nested, backupDir, 'ghostty');
+    assert.match(nestedBak, /^ghostty\/config\.bak\.\d{12}\.\d+$/);
+    assert.equal(fs.readFileSync(path.join(backupDir, nestedBak), 'utf8'), 'font-size = 15\n');
+    assert.equal(await backupFile(path.join(root, 'missing'), backupDir, 'ghostty'), null);
+    for (let i = 0; i < 3; i++) await backupFile(target, backupDir, 'settings');
+    const kept = fs.readdirSync(path.join(backupDir, 'settings'));
+    assert.equal(kept.length, 3);
+    const stampDir = path.join(root, 'stamp-prune');
+    fs.mkdirSync(stampDir);
+    for (const name of [
+      'config.toml.bak.202701011127.0',
+      'config.toml.bak.202701011127.1',
+      'config.toml.bak.202701011127.2',
+      'config.toml.bak.202701011128.0',
+      'config.toml.bak.202701011128.1',
+    ]) {
+      fs.writeFileSync(path.join(stampDir, name), `${name}\n`);
+    }
+    pruneBackups(stampDir, 'config.toml', 3);
+    assert.deepEqual(fs.readdirSync(stampDir).sort(), [
+      'config.toml.bak.202701011127.2',
+      'config.toml.bak.202701011128.0',
+      'config.toml.bak.202701011128.1',
+    ]);
+    const dirTarget = path.join(root, 'opencode');
+    fs.mkdirSync(dirTarget);
+    fs.writeFileSync(path.join(dirTarget, 'a.txt'), 'a\n');
+    await backupDirectory(dirTarget, backupDir, [], 'opencode');
+    await backupDirectory(dirTarget, backupDir, [], 'opencode');
+    const dirs = fs.readdirSync(path.join(backupDir, 'opencode'));
+    assert.equal(dirs.length, 1);
+    assert.match(dirs[0], /^opencode\.bak\.\d{8}$/);
+    const legacy = path.join(backupDir, 'opencode', `opencode.bak.${backupDate()}.0`);
+    fs.mkdirSync(legacy);
+    fs.writeFileSync(path.join(legacy, 'a.txt'), 'legacy\n');
+    await backupDirectory(dirTarget, backupDir, [], 'opencode');
+    const afterLegacy = fs.readdirSync(path.join(backupDir, 'opencode'));
+    assert.deepEqual(afterLegacy, [`opencode.bak.${backupDate()}`]);
+    assert.equal(
+      fs.readFileSync(path.join(backupDir, 'opencode', afterLegacy[0], 'a.txt'), 'utf8'),
+      'a\n',
+    );
   } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('restoreLocalBackup writes one backup file to its original path', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-from-bak-'));
+  const prevHome = process.env.HOME;
+  const prevUserProfile = process.env.USERPROFILE;
+  try {
+    const home = path.join(root, 'home');
+    const backupDir = path.join(home, '.backup');
+    const dest = path.join(home, '.config', 'ghostty', 'config');
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, 'old\n');
+    process.env.HOME = home;
+    process.env.USERPROFILE = home;
+    const bakName = await backupFile(dest, backupDir, 'ghostty');
+    fs.writeFileSync(dest, 'new\n');
+    assert.match(bakName, /^ghostty\/config\.bak\.\d{12}\.\d+$/);
+    assert.equal(recoverDestAbs('../outside.bak.20270101.0', { home, platform: 'macos' }), null);
+    const listed = listLocalBackups(backupDir, { home, platform: 'macos' });
+    assert.equal(listed.length, 1);
+    assert.equal(listed[0].backupRel, bakName);
+    await restoreLocalBackup({
+      backupRoot: backupDir,
+      home,
+      platform: 'macos',
+      backupRel: bakName,
+    });
+    assert.equal(fs.readFileSync(dest, 'utf8'), 'old\n');
+    const after = listLocalBackups(backupDir, { home, platform: 'macos' });
+    assert.equal(after.length, 2);
+  } finally {
+    if (prevHome === undefined) delete process.env.HOME;
+    else process.env.HOME = prevHome;
+    if (prevUserProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = prevUserProfile;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('restoreLocalBackup writes one file from a directory backup', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-from-dir-bak-'));
+  const prevHome = process.env.HOME;
+  const prevUserProfile = process.env.USERPROFILE;
+  try {
+    const home = path.join(root, 'home');
+    const backupDir = path.join(home, '.backup');
+    const localDir = path.join(home, '.config', 'opencode');
+    const dest = path.join(localDir, 'agents', 'review.md');
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, 'old\n');
+    process.env.HOME = home;
+    process.env.USERPROFILE = home;
+    const bakName = await backupDirectory(localDir, backupDir, [], 'opencode');
+    assert.match(bakName, /^opencode\/opencode\.bak\.\d{8}$/);
+    fs.writeFileSync(dest, 'new\n');
+    const innerRel = `${bakName}/agents/review.md`;
+    const listed = listLocalBackups(backupDir, { home, platform: 'macos' });
+    assert.equal(
+      listed.some((item) => item.backupRel === innerRel),
+      true,
+    );
+    assert.equal(recoverDestAbs(innerRel, { home, platform: 'macos' }), dest);
+    await restoreLocalBackup({
+      backupRoot: backupDir,
+      home,
+      platform: 'macos',
+      backupRel: innerRel,
+    });
+    assert.equal(fs.readFileSync(dest, 'utf8'), 'old\n');
+    const after = listLocalBackups(backupDir, { home, platform: 'macos' });
+    assert.equal(
+      after.some((item) => item.backupRel.startsWith('opencode/agents/review.md.bak.')),
+      true,
+    );
+  } finally {
+    if (prevHome === undefined) delete process.env.HOME;
+    else process.env.HOME = prevHome;
+    if (prevUserProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = prevUserProfile;
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
@@ -107,7 +240,7 @@ test('runConfigSync backup and restore directions', async () => {
       platform: 'macos',
       direction: '1',
       fromDispatch: true,
-      items: [{ local: '~/.testrc', repo: repoRel, backup: false }],
+      items: [{ local: '~/.testrc', repo: repoRel }],
     });
     assert.equal(fs.readFileSync(repoFile, 'utf8'), 'from-local\n');
 
@@ -117,10 +250,10 @@ test('runConfigSync backup and restore directions', async () => {
       platform: 'macos',
       direction: '2',
       fromDispatch: true,
-      items: [{ local: '~/.testrc', repo: repoRel, backup: true }],
+      items: [{ local: '~/.testrc', repo: repoRel, backupDir: 'testrc' }],
     });
     assert.equal(fs.readFileSync(localFile, 'utf8'), 'from-repo\n');
-    const backups = fs.readdirSync(path.join(home, '.backup'));
+    const backups = fs.readdirSync(path.join(home, '.backup', 'testrc'));
     assert.ok(backups.some((name) => name.startsWith('.testrc.bak.')));
   } finally {
     if (prevHome === undefined) delete process.env.HOME;
@@ -160,7 +293,7 @@ test('runConfigSync mirrors an opencode-style directory and keeps excluded local
         {
           local: '~/.config/opencode',
           repo: repoRel,
-          backup: true,
+          backupDir: 'opencode',
           directory: true,
           exclude,
         },
@@ -182,7 +315,7 @@ test('runConfigSync mirrors an opencode-style directory and keeps excluded local
         {
           local: '~/.config/opencode',
           repo: repoRel,
-          backup: true,
+          backupDir: 'opencode',
           directory: true,
           exclude,
         },
@@ -196,7 +329,7 @@ test('runConfigSync mirrors an opencode-style directory and keeps excluded local
       fs.readFileSync(path.join(localDir, 'node_modules', 'pkg', 'index.js'), 'utf8'),
       'x\n',
     );
-    const backups = fs.readdirSync(path.join(home, '.backup'));
+    const backups = fs.readdirSync(path.join(home, '.backup', 'opencode'));
     assert.ok(backups.some((name) => name.startsWith('opencode.bak.')));
   } finally {
     if (prevHome === undefined) delete process.env.HOME;
@@ -251,7 +384,7 @@ test('dry-run restore leaves local files unchanged', async () => {
       direction: '2',
       fromDispatch: true,
       dryRun: true,
-      items: [{ local: '~/.testrc', repo: repoRel, backup: false }],
+      items: [{ local: '~/.testrc', repo: repoRel }],
     });
     assert.equal(fs.readFileSync(localFile, 'utf8'), 'local\n');
   } finally {
@@ -285,7 +418,7 @@ test('file restore stops when its backup fails', async () => {
         platform: 'macos',
         direction: '2',
         fromDispatch: true,
-        items: [{ local: '~/.testrc', repo: repoRel, backup: true }],
+        items: [{ local: '~/.testrc', repo: repoRel, backupDir: 'testrc' }],
       }),
     );
     assert.equal(fs.readFileSync(localFile, 'utf8'), 'local\n');
@@ -324,7 +457,7 @@ test('directory restore stops when its backup fails', async () => {
           {
             local: '~/.config/opencode',
             repo: repoRel,
-            backup: true,
+            backupDir: 'opencode',
             directory: true,
             exclude: [],
           },
@@ -360,7 +493,7 @@ test('restore backfills a missing repository file from the local copy', async ()
       platform: 'macos',
       direction: '2',
       fromDispatch: true,
-      items: [{ local: '~/.localrc', repo: repoRel, backup: true }],
+      items: [{ local: '~/.localrc', repo: repoRel }],
     });
 
     assert.equal(fs.readFileSync(repoFile, 'utf8'), 'machine-local\n');
@@ -392,7 +525,7 @@ test('restore succeeds when both the repository and local copies are missing', a
       platform: 'macos',
       direction: '2',
       fromDispatch: true,
-      items: [{ local: '~/.missingrc', repo: repoRel, backup: true }],
+      items: [{ local: '~/.missingrc', repo: repoRel }],
     });
 
     assert.equal(fs.existsSync(localFile), false);
@@ -428,7 +561,7 @@ test('backup succeeds when the local source is missing', async () => {
       platform: 'macos',
       direction: '1',
       fromDispatch: true,
-      items: [{ local: '~/.missingrc', repo: repoRel, backup: false }],
+      items: [{ local: '~/.missingrc', repo: repoRel }],
     });
 
     assert.equal(fs.existsSync(repoFile), false);
@@ -472,7 +605,7 @@ test('restore backs up and removes replaced local files', async () => {
         {
           local: '~/.config/starship/config.toml',
           repo: repoRel,
-          backup: false,
+          backupDir: 'starship',
           replaces: ['~/.config/starship/starship.toml'],
         },
       ],
@@ -480,7 +613,7 @@ test('restore backs up and removes replaced local files', async () => {
 
     assert.equal(fs.readFileSync(newFile, 'utf8'), 'new\n');
     assert.equal(fs.existsSync(oldFile), false);
-    const backups = fs.readdirSync(path.join(home, '.backup'));
+    const backups = fs.readdirSync(path.join(home, '.backup', 'starship'));
     assert.ok(backups.some((name) => name.startsWith('starship.toml.bak.')));
   } finally {
     if (prevHome === undefined) delete process.env.HOME;

@@ -55,6 +55,7 @@ use sync                          # 交互选择同步方向
 use sync backup                   # 备份配置 → 仓库
 use sync restore                  # 恢复配置 → 本地
 use sync restore --dry-run        # 只列出将改文件，不写入
+use sync recover                  # 从 ~/.backup 选一个文件写回本机
 use zsh-plugin                    # 安装/更新 zsh 插件
 use zsh-tools                     # 重置 zsh 工具初始化缓存
 use skills                        # 删除锁外的全局 skill，再执行 skills update -g

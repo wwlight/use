@@ -4,12 +4,15 @@ import { hasFlag, isHelpFlag, stripDashArgs } from '../core/args.js';
 import { formatSyncUsage } from '../core/usage.js';
 import {
   SYNC_DIRECTION_EXAMPLE,
+  SYNC_DIRECTION_RECOVER,
   SYNC_DIRECTION_HINT,
+  isRecoverAction,
   isSyncDirection,
-  normalizeSyncDirection,
+  normalizeSyncAction,
   promptSyncDirectionMenu,
 } from '../sync/direction.js';
 import { runConfigSync } from '../sync/engine.js';
+import { runRecoverCommand } from '../sync/recover.js';
 import { readSyncItems } from '../sync/pairs.js';
 import { runSyncSelectPrompt } from '../sync/select.js';
 import { staleBrewRuntimeFiles } from '../pm/brew/mirror.js';
@@ -33,7 +36,7 @@ function parseSyncDirection(args) {
     return '__HELP__';
   }
   for (const arg of meaningful) {
-    const direction = normalizeSyncDirection(arg);
+    const direction = normalizeSyncAction(arg);
     if (direction) return direction;
   }
   return '__INVALID__';
@@ -45,14 +48,14 @@ async function promptSyncDirection(args) {
     process.exit(0);
   }
   if (parsed === '__INVALID__') {
-    error('Invalid sync direction; use 1, 2, backup, or restore');
+    error('Invalid sync direction; use 1, 2, 3, backup, restore, or recover');
     console.error(SYNC_DIRECTION_EXAMPLE);
     process.exit(1);
   }
-  if (parsed && isSyncDirection(parsed)) return parsed;
+  if (parsed === SYNC_DIRECTION_RECOVER || (parsed && isSyncDirection(parsed))) return parsed;
   try {
     const direction = await promptSyncDirectionMenu();
-    if (!isSyncDirection(direction)) {
+    if (direction !== SYNC_DIRECTION_RECOVER && !isSyncDirection(direction)) {
       error(`Invalid selection: ${direction}`);
       process.exit(1);
     }
@@ -68,13 +71,31 @@ async function promptSyncDirection(args) {
     process.exit(1);
   }
 }
+async function runRecover(args, dryRun, platform) {
+  try {
+    await runRecoverCommand({ args: syncArgs(args).rest, dryRun, platform });
+    return 0;
+  } catch (err) {
+    if (err?.code === 'CANCELLED') {
+      if (!err.printed) canceled();
+      return 130;
+    }
+    error(err.message);
+    return 1;
+  }
+}
 export async function runSyncCommand(platform, args) {
   markCliInteractive();
-  const { dryRun } = syncArgs(args);
+  const { dryRun, rest } = syncArgs(args);
+  if (isHelpFlag(rest) && rest.some(isRecoverAction)) {
+    console.log(formatSyncUsage());
+    return 0;
+  }
+  if (rest.some(isRecoverAction)) return runRecover(args, dryRun, platform);
   if (process.env.SYNC_SELECT_ALL === '1') {
     const direction = parseSyncDirection(args) || '2';
     if (!isSyncDirection(direction)) {
-      error('Invalid sync direction; use 1, 2, backup, or restore');
+      error('Invalid sync direction; use 1, 2, 3, backup, restore, or recover');
       return 1;
     }
     const items = readSyncItems(platform, direction, undefined, { defaultsOnly: true });
@@ -92,6 +113,7 @@ export async function runSyncCommand(platform, args) {
     return 0;
   }
   const direction = await promptSyncDirection(args);
+  if (direction === SYNC_DIRECTION_RECOVER) return runRecover(args, dryRun, platform);
   const catalog = readSyncItems(platform, direction);
   let items = catalog.filter((item) => item.defaultSelected);
   if (process.stdin.isTTY && catalog.length > 0) {

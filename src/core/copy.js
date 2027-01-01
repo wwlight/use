@@ -143,31 +143,84 @@ function pruneDirectoryEntries(source, destination, exclude) {
       pruneDirectoryEntries(from, to, exclude);
   }
 }
-export async function backupDirectory(targetDir, backupDir, exclude = []) {
+function backupKey(target, featureKey) {
+  if (featureKey) return featureKey;
+  const base = path.basename(target);
+  return base.replace(/^\./, '') || base;
+}
+const FILE_BAK_NAME = /^(.+)\.bak\.(\d{8}|\d{12})\.(\d+)$/;
+const DIR_BAK_NAME = /^(.+)\.bak\.(\d{8}|\d{12})(?:\.(\d+))?$/;
+export function backupDate(now = new Date()) {
+  return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+}
+export function backupStamp(now = new Date()) {
+  return `${backupDate(now)}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+}
+function nextBackupDest(target, backupDir, featureKey) {
+  ensureDir(backupDir);
+  const key = backupKey(target, featureKey);
+  const destParent = path.join(backupDir, key);
+  ensureDir(destParent);
+  const stamp = backupStamp();
+  const base = `${path.basename(target)}.bak.${stamp}`;
+  let n = 0;
+  while (fs.existsSync(path.join(destParent, `${base}.${n}`))) n += 1;
+  const fileName = `${base}.${n}`;
+  return { dest: path.join(destParent, fileName), relName: `${key}/${fileName}` };
+}
+export function pruneBackups(parent, baseName, keep, directory = false) {
+  if (!fs.existsSync(parent)) return;
+  const entries = [];
+  for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
+    const match = (directory ? DIR_BAK_NAME : FILE_BAK_NAME).exec(entry.name);
+    if (!match || match[1] !== baseName) continue;
+    if (directory ? !entry.isDirectory() : !entry.isFile()) continue;
+    entries.push({
+      name: entry.name,
+      stamp: match[2],
+      n: match[3] === undefined ? Number.POSITIVE_INFINITY : Number(match[3]),
+    });
+  }
+  entries.sort((a, b) => {
+    if (directory) {
+      const aDate = a.stamp.slice(0, 8);
+      const bDate = b.stamp.slice(0, 8);
+      if (aDate !== bDate) return aDate < bDate ? -1 : 1;
+      if (a.n !== b.n) return a.n - b.n;
+    } else if (a.stamp !== b.stamp) {
+      return a.stamp < b.stamp ? -1 : 1;
+    }
+    return a.n - b.n;
+  });
+  for (const entry of entries.slice(0, Math.max(0, entries.length - keep))) {
+    fs.rmSync(path.join(parent, entry.name), { recursive: true, force: true });
+  }
+}
+export async function backupDirectory(targetDir, backupDir, exclude = [], featureKey) {
   if (!fs.existsSync(targetDir)) return null;
   ensureDir(backupDir);
-  const now = new Date();
-  const yyyy = String(now.getFullYear());
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  const base = `${path.basename(targetDir)}.bak.${yyyy}${mm}${dd}`;
-  let n = 0;
-  while (fs.existsSync(path.join(backupDir, `${base}.${n}`))) n += 1;
-  const name = `${base}.${n}`;
-  await syncDirectory(targetDir, path.join(backupDir, name), { exclude });
-  return name;
+  const key = backupKey(targetDir, featureKey);
+  const destParent = path.join(backupDir, key);
+  ensureDir(destParent);
+  const fileName = `${path.basename(targetDir)}.bak.${backupDate()}`;
+  const dest = path.join(destParent, fileName);
+  const tmp = `${dest}.tmp`;
+  fs.rmSync(tmp, { recursive: true, force: true });
+  try {
+    await syncDirectory(targetDir, tmp, { exclude });
+    fs.rmSync(dest, { recursive: true, force: true });
+    fs.renameSync(tmp, dest);
+  } catch (err) {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    throw err;
+  }
+  pruneBackups(destParent, path.basename(targetDir), 1, true);
+  return `${key}/${fileName}`;
 }
-export async function backupFile(targetFile, backupDir) {
+export async function backupFile(targetFile, backupDir, featureKey) {
   if (!fs.existsSync(targetFile)) return null;
-  ensureDir(backupDir);
-  const now = new Date();
-  const yyyy = String(now.getFullYear());
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  const base = `${path.basename(targetFile)}.bak.${yyyy}${mm}${dd}`;
-  let n = 0;
-  while (fs.existsSync(path.join(backupDir, `${base}.${n}`))) n += 1;
-  const name = `${base}.${n}`;
-  await copyFileDataOnly(targetFile, path.join(backupDir, name));
-  return name;
+  const { dest, relName } = nextBackupDest(targetFile, backupDir, featureKey);
+  await copyFileDataOnly(targetFile, dest);
+  pruneBackups(path.dirname(dest), path.basename(targetFile), 3);
+  return relName;
 }

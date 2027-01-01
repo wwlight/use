@@ -78,7 +78,7 @@ function itemDiffers(source, destination, item) {
 function existingReplaceFiles(item, platform) {
   const current = expandItemLocal(item.local, platform);
   return (item.replaces ?? [])
-    .map((local) => expandItemLocal(local, platform))
+    .map((entry) => expandItemLocal(entry, platform))
     .filter((abs) => {
       if (abs === current) return false;
       try {
@@ -179,8 +179,8 @@ export async function runConfigSync(opts) {
     } else if (plan.action === 'restore') {
       if (existsAs(localAbs, item.directory)) {
         const bakName = item.directory
-          ? await backupDirectory(localAbs, backupRoot, item.exclude)
-          : await backupFile(localAbs, backupRoot);
+          ? await backupDirectory(localAbs, backupRoot, item.exclude, item.backupDir)
+          : await backupFile(localAbs, backupRoot, item.backupDir);
         if (bakName) note(`Backed up ~/.backup/${bakName}`);
       }
       if (item.directory) await syncDirectory(repoAbs, localAbs, { exclude: item.exclude });
@@ -189,7 +189,7 @@ export async function runConfigSync(opts) {
       wrote += 1;
     }
     for (const abs of stale) {
-      const bakName = await backupFile(abs, backupRoot);
+      const bakName = await backupFile(abs, backupRoot, item.backupDir);
       if (!bakName) continue;
       note(`Backed up ~/.backup/${bakName}`);
       fs.unlinkSync(abs);

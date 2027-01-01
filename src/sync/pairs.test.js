@@ -137,3 +137,33 @@ test('readSyncItems groups ~/.zsh and ~/.config contiguously on macos', () => {
   assertContiguousPrefix(displays, '~/.zsh');
   assertContiguousPrefix(displays, '~/.config');
 });
+
+test('sync backupDir and basename pairs are unique', () => {
+  clearManifestCache();
+  for (const platform of ['macos', 'windows']) {
+    const seen = new Map();
+    for (const item of readSyncItems(platform, '2')) {
+      for (const local of [item.local, ...item.replaces]) {
+        const id = `${item.backupDir}/${local.replace(/\\/g, '/').split('/').pop()}`;
+        assert.equal(
+          seen.has(id),
+          false,
+          `${platform} ${id} maps to both ${seen.get(id)} and ${local}`,
+        );
+        seen.set(id, local);
+      }
+    }
+  }
+});
+
+test('sync items declare backupDir', () => {
+  clearManifestCache();
+  for (const platform of ['macos', 'windows']) {
+    for (const item of readSyncItems(platform, '2')) {
+      assert.ok(item.backupDir, `${platform} ${item.local}`);
+      for (const local of item.replaces) {
+        assert.equal(typeof local, 'string', `${platform} ${local}`);
+      }
+    }
+  }
+});

@@ -25,24 +25,30 @@
         "local": "~/.bashrc",
         "repo": "configs/common/.bashrc",
         "restoreOnly": true,
-        "backup": true
+        "backupDir": "bash"
       },
-      { "local": "~/.zsh/.zshrc_core", "repo": "configs/common/.zshrc_core" },
-      { "local": "~/.zsh/functions/aliases.zsh", "repo": "configs/common/aliases.zsh" },
+      { "local": "~/.zsh/.zshrc_core", "repo": "configs/common/.zshrc_core", "backupDir": "zsh" },
+      {
+        "local": "~/.zsh/functions/aliases.zsh",
+        "repo": "configs/common/aliases.zsh",
+        "backupDir": "zsh"
+      },
       {
         "local": "~/.zsh/functions/github-accel.zsh",
         "repo": "configs/common/github-accel.zsh",
-        "restoreOnly": true
+        "restoreOnly": true,
+        "backupDir": "zsh"
       },
       {
         "local": "~/.config/starship/config.toml",
         "repo": "configs/common/starship.toml",
+        "backupDir": "starship",
         "replaces": ["~/.config/starship/starship.toml"]
       },
       {
         "local": "~/.config/opencode",
         "repo": "configs/common/opencode",
-        "backup": true,
+        "backupDir": "opencode",
         "lite": false,
         "defaultSelected": false,
         "directory": true,
@@ -62,19 +68,19 @@
       {
         "local": "~/.config/opencode/AGENTS.md",
         "repo": "configs/common/agents/AGENTS.md",
-        "backup": true,
+        "backupDir": "opencode",
         "lite": false
       },
       {
         "local": "~/.agents/.skill-lock.json",
         "repo": "configs/common/agents/skill-lock.json",
-        "backup": true,
+        "backupDir": "agents",
         "lite": false
       },
       {
         "local": "~/.cursor/rules",
         "repo": "configs/common/cursor/rules",
-        "backup": true,
+        "backupDir": "cursor",
         "lite": false,
         "defaultSelected": false,
         "directory": true,
@@ -83,14 +89,14 @@
       {
         "local": "~/.cursor/mcp.json",
         "repo": "configs/common/cursor/mcp.json",
-        "backup": true,
+        "backupDir": "cursor",
         "lite": false,
         "defaultSelected": false
       },
       {
         "local": "~/.config/mise/config.toml",
         "repo": "configs/common/mise.toml",
-        "backup": true,
+        "backupDir": "mise",
         "lite": false
       }
     ]

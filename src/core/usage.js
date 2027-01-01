@@ -32,16 +32,18 @@ export function formatPmUsage(macos = loadManifest('macos')) {
 }
 export function formatSyncUsage() {
   return [
-    '用法：use sync [1|2|backup|restore] [--dry-run]',
+    '用法：use sync [1|2|3|backup|restore|recover] [--dry-run]',
     '',
-    '  1 / backup   备份配置 -> 仓库',
-    '  2 / restore  恢复配置 -> 本机',
+    '  1 / backup    备份配置 -> 仓库',
+    '  2 / restore   恢复配置 -> 本机',
+    '  3 / recover   从 ~/.backup 选一个文件写回本机',
     '',
     '示例：',
     '  use sync',
     '  use sync backup',
     '  use sync restore',
     '  use sync restore --dry-run',
+    '  use sync recover',
     '  use sync -- 1',
     '  use sync -- 2',
   ].join('\n');

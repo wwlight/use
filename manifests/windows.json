@@ -52,36 +52,54 @@
   "softwareAppsDir": "D:/SoftwareApps",
   "sync": {
     "toRepo": [
-      { "local": "~/.zshrc", "repo": "configs/windows/.zshrc", "backup": true },
-      { "local": "~/.zsh/functions/_eza", "repo": "configs/common/_eza", "restoreOnly": true },
-      { "local": "~/.zsh/functions/utils.zsh", "repo": "configs/windows/utils.zsh" },
-      { "local": "~/.zsh/functions/aliases.win.zsh", "repo": "configs/windows/aliases.zsh" },
-      { "local": "~/.zsh/functions/scoop.zsh", "repo": "configs/windows/scoop/scoop.zsh" },
+      { "local": "~/.zshrc", "repo": "configs/windows/.zshrc", "backupDir": "zsh" },
+      {
+        "local": "~/.zsh/functions/_eza",
+        "repo": "configs/common/_eza",
+        "restoreOnly": true,
+        "backupDir": "zsh"
+      },
+      {
+        "local": "~/.zsh/functions/utils.zsh",
+        "repo": "configs/windows/utils.zsh",
+        "backupDir": "zsh"
+      },
+      {
+        "local": "~/.zsh/functions/aliases.win.zsh",
+        "repo": "configs/windows/aliases.zsh",
+        "backupDir": "zsh"
+      },
+      {
+        "local": "~/.zsh/functions/scoop.zsh",
+        "repo": "configs/windows/scoop/scoop.zsh",
+        "backupDir": "zsh"
+      },
       {
         "local": "~/Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1",
         "repo": "configs/windows/pwsh5_profile.ps1",
-        "backup": true
+        "backupDir": "WindowsPowerShell"
       },
       {
         "local": "~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1",
         "repo": "configs/windows/pwsh7_profile.ps1",
-        "backup": true
+        "backupDir": "PowerShell"
       },
       {
         "local": "{pwshConfigDir}/aliases.ps1",
         "repo": "configs/windows/pwsh-aliases.ps1",
-        "backup": true
+        "backupDir": "pwsh"
       },
       {
         "local": "{scoopDir}/persist/clash-party/data/mihomo.yaml",
         "repo": "configs/common/mihomo.yaml",
+        "backupDir": "clash-party",
         "lite": false,
         "defaultSelected": false
       },
       {
         "local": "{scoopDir}/persist/tealdeer/config.toml",
         "repo": "configs/windows/tealdeer.toml",
-        "replaces": ["{scoopDir}/apps/tealdeer/current/config.toml"]
+        "backupDir": "tealdeer"
       }
     ]
   },

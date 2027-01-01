@@ -2,10 +2,9 @@ import { expandPath, formatLocalDisplay, formatRepoDisplay, homeDir } from '../c
 import { pathVarsForWindows, syncScopes, loadManifest } from '../core/manifest.js';
 export { formatLocalDisplay, formatRepoDisplay };
 export function toPairLine(item) {
-  const backup = item.backup ? '1' : '0';
   const encoding = item.encoding ?? '';
   const defaultSelected = item.defaultSelected === false ? '0' : '1';
-  return `${item.local}\t${item.repo}\t${backup}\t${encoding}\t${defaultSelected}`;
+  return `${item.local}\t${item.repo}\t${encoding}\t${defaultSelected}`;
 }
 function normalizeLocalForPair(local, platform) {
   if (
@@ -70,12 +69,14 @@ export function readSyncItems(platform, direction, profile, options = {}) {
       items.push({
         local: normalized.local,
         repo: normalized.repo,
-        backup: Boolean(normalized.backup),
         encoding: normalized.encoding ?? '',
         defaultSelected: normalized.defaultSelected !== false,
         directory: normalized.directory === true,
         exclude: Array.isArray(normalized.exclude) ? normalized.exclude.map(String) : [],
-        replaces: Array.isArray(normalized.replaces) ? normalized.replaces.map(String) : [],
+        backupDir: normalized.backupDir ?? '',
+        replaces: Array.isArray(normalized.replaces)
+          ? normalized.replaces.map((entry) => normalizeLocalForPair(String(entry), platform))
+          : [],
         scopeIndex,
         rawLine: toPairLine(normalized),
       });

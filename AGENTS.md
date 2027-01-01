@@ -44,7 +44,7 @@
 
 ## Sync
 
-清单位于各 manifest 的 `sync.toRepo`。`restoreOnly` 仅恢复到本机；`lite: false` 在 lite restore 时跳过；`defaultSelected: false` 默认不勾选；`backup: true` 覆盖前写入 `~/.backup`，备份失败则停止。`replaces` 列出 restore 后要备份并删除的旧本机路径。`use sync --dry-run` 只打印计划。
+清单位于各 manifest 的 `sync.toRepo`。每项用 `backupDir` 指定 `~/.backup` 下的功能目录。`restoreOnly` 仅恢复到本机；`lite: false` 在 lite restore 时跳过；`defaultSelected: false` 默认不勾选。restore 覆盖本地文件前写入 `~/.backup/<功能目录>/`，备份失败则停止。同一文件只保留最近 3 份，目录备份只保留 1 份，目录备份名带日期。`replaces` 列出 restore 后要备份并删除的旧本机路径。`use sync --dry-run` 只打印计划。`use sync recover` 从 `~/.backup` 选一个文件写回对应本机路径，一次只恢复一个。目录备份会列出其中的文件。
 
 无 TTY 时传入参数执行，例如 `use sync backup`、`use init -- lite`、`use pm -- ustc`、`use generate all`。全选默认同步项使用 `SYNC_SELECT_ALL=1`。
 

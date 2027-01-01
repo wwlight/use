@@ -22,11 +22,10 @@ export function formatSyncChoiceLine(
 }
 function parseItems(rawLines) {
   return rawLines.map((line) => {
-    const [local, repo, backup, , defaultSelected] = line.split('\t');
+    const [local, repo, , defaultSelected] = line.split('\t');
     return {
       local,
       repo,
-      backup,
       selected: defaultSelected !== '0',
       line,
     };

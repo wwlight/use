@@ -34,7 +34,7 @@ use — 管理个人开发环境
   use init [-- lite|full]
   use backup
   use setup
-  use sync [backup|restore] [--dry-run]
+  use sync [backup|restore|recover] [--dry-run]
   use zsh-plugin [--update|--no-update]
   use zsh-tools
   use skills
@@ -50,7 +50,7 @@ use — 管理个人开发环境
   init                 安装软件、插件、配置和 Git
   backup               备份已装软件到仓库
   setup                从仓库恢复完整软件清单
-  sync                 同步配置；先打印计划。backup 写入仓库，restore 写回本机
+  sync                 同步配置
   zsh-plugin           安装或更新 zsh 插件
   zsh-tools            重置 zsh 工具初始化缓存
   skills               按锁文件清理全局 skill

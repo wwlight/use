@@ -14,11 +14,12 @@
 # on Ghostty's website, at https://ghostty.org/docs/config.
 
 # 字体与排版
-font-family = FiraCode Nerd Font Mono Bold
+font-family = FiraCode Nerd Font
+font-family = Monaspace Neon
 # 字体大小：适应 M1 Mac mini 外接显示器的 14 像素
 font-size = 15
-# 字体加粗处理：开启后会让文字看起来更厚实、更清晰
-font-thicken = true
+# 字体加粗处理
+font-thicken = false
 # 调整行高：35% 的额外行高让代码看起来不拥挤
 adjust-cell-height = 35%
 # theme: Catppuccin Macchiato | Citruszest | Darkside | Deep | Github Dark | TokyoNight Storm
@@ -31,7 +32,7 @@ window-padding-balance = true
 # 窗口装饰：使用 macOS 默认的风格
 window-decoration = auto
 # 标题栏字体
-window-title-font-family = FiraCode Nerd Font Mono Bold
+window-title-font-family = FiraCode Nerd Font
 # 关闭窗口时不弹出确认框
 confirm-close-surface = false
 # 最后一个窗口关闭后自动退出 App
