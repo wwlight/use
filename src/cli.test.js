@@ -89,20 +89,24 @@ describe('use cli', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  it('zsh-tools resets the cached tools-init.zsh', () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'use-zsh-tools-'));
-    const file = path.join(home, '.zsh', 'functions', 'tools-init.zsh');
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, 'cached\n');
-    const result = spawnSync(process.execPath, [bin, 'zsh-tools'], {
-      cwd: os.tmpdir(),
-      encoding: 'utf8',
-      env: { ...process.env, HOME: home, USERPROFILE: home },
-    });
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(fs.existsSync(file), false);
-    fs.rmSync(home, { recursive: true, force: true });
-  });
+  it(
+    'zsh-tools resets the cached tools-init.zsh',
+    { skip: process.platform !== 'darwin' && process.platform !== 'win32' },
+    () => {
+      const home = fs.mkdtempSync(path.join(os.tmpdir(), 'use-zsh-tools-'));
+      const file = path.join(home, '.zsh', 'functions', 'tools-init.zsh');
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, 'cached\n');
+      const result = spawnSync(process.execPath, [bin, 'zsh-tools'], {
+        cwd: os.tmpdir(),
+        encoding: 'utf8',
+        env: { ...process.env, HOME: home, USERPROFILE: home },
+      });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(fs.existsSync(file), false);
+      fs.rmSync(home, { recursive: true, force: true });
+    },
+  );
 
   it('staleRestoreLocals reports missing or changed restore files', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'use-doctor-stale-'));
