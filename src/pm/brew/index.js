@@ -3,7 +3,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { runCommand, exitStatus } from '../../core/exec.js';
+import { captureCommand, runCommand, exitStatus } from '../../core/exec.js';
 import { canceled, info, skip, step, success, warn } from '../../core/log.js';
 import { formatPmUsage } from '../../core/usage.js';
 import {
@@ -157,13 +157,21 @@ export function restoreBrewPackages(root, profile) {
   const status = runBrew(['bundle', 'install', `--file=${file}`], root);
   if (status !== 0) throw new Error('Brewfile dependency installation failed!');
 }
-export function runBrew(args, cwd = projectRoot()) {
-  const brew = findBrewBinary();
-  if (!brew) throw new Error('brew not found; run use pm first');
+function brewCommandEnv(args) {
   const mirrorId = activeBrewMirrorId();
   const env = { ...(mirrorId && hasMirror(mirrorId) ? brewMirrorEnv(mirrorId) : process.env) };
   if (args[0] !== 'update') env.HOMEBREW_NO_AUTO_UPDATE = '1';
-  return exitStatus(runCommand(brew, args, { cwd, env }));
+  return env;
+}
+export function runBrew(args, cwd = projectRoot()) {
+  const brew = findBrewBinary();
+  if (!brew) throw new Error('brew not found; run use pm first');
+  return exitStatus(runCommand(brew, args, { cwd, env: brewCommandEnv(args) }));
+}
+export function captureBrew(args, cwd = projectRoot()) {
+  const brew = findBrewBinary();
+  if (!brew) throw new Error('brew not found; run use pm first');
+  return captureCommand(brew, args, { cwd, env: brewCommandEnv(args) });
 }
 export async function runBrewPmCommand(args = []) {
   const mirror = await resolveBrewMirror(args);

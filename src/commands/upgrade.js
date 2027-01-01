@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { stripDashArgs } from '../core/args.js';
-import { buildShellCommandLine } from '../core/exec.js';
+import { buildShellCommandLine, exitStatus } from '../core/exec.js';
 import { error, note, skip, step, success, warn } from '../core/log.js';
 import { loadManifest, pathVarsForWindows } from '../core/manifest.js';
 import { projectRoot, scoopConfigDir } from '../core/paths.js';
 import { runWithSpinner } from '../core/spinner.js';
-import { runBrew } from '../pm/brew/index.js';
+import { captureBrew, runBrew } from '../pm/brew/index.js';
 import { wingetBackupPackages } from './backup.js';
 
 /** winget returns this when the installed package is already current. */
@@ -153,21 +153,29 @@ function reportScoopUpdates(before, after) {
   );
 }
 
+function stripAnsi(text) {
+  return String(text ?? '').replace(/\x1b\[[0-9;]*m/g, '');
+}
+
+export function brewCleanupRemoved(output) {
+  return /(?:Removing: |Pruning |Autoremoving |This operation has freed )/.test(stripAnsi(output));
+}
+
+// shortcut: scoop --cache deletes are silent, cache-only cleanup still prints ○; parse cache dir later if needed
+export function scoopCleanupRemoved(output) {
+  return /(?:^|\n)Removing /.test(stripAnsi(output));
+}
+
 function reportScoopCleanup(result) {
-  const lines = commandOutput(result)
+  const output = commandOutput(result);
+  for (const line of output
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter(Boolean);
-  let sawShiny = false;
-  for (const line of lines) {
-    if (/^Everything is shiny now!?$/i.test(line)) {
-      success(line);
-      sawShiny = true;
-    } else {
-      note(line);
-    }
+    .filter(Boolean)) {
+    if (!/^Everything is shiny now!?$/i.test(line)) note(line);
   }
-  if (!sawShiny) success('Everything is shiny now!');
+  if (scoopCleanupRemoved(output)) success('Everything is shiny now!');
+  else skip('Everything is shiny now!');
 }
 
 function wingetIdArgs(id, source) {
@@ -389,12 +397,25 @@ function upgradeMacos(failures) {
   if (update !== 0) recordFailure(failures, 'brew update', update);
 
   step('Upgrading Homebrew packages...');
-  const upgrade = runBrew(['upgrade']);
-  if (upgrade !== 0) recordFailure(failures, 'brew upgrade', upgrade);
+  const outdated = captureBrew(['outdated', '--quiet']);
+  if (exitStatus(outdated) !== 0) {
+    recordFailure(failures, 'brew outdated', exitStatus(outdated));
+    const upgrade = runBrew(['upgrade']);
+    if (upgrade !== 0) recordFailure(failures, 'brew upgrade', upgrade);
+  } else if (!String(outdated.stdout || '').trim()) {
+    skip('Homebrew packages are already current');
+  } else {
+    const upgrade = runBrew(['upgrade']);
+    if (upgrade !== 0) recordFailure(failures, 'brew upgrade', upgrade);
+  }
 
   step('Cleaning Homebrew cache...');
-  const cleanup = runBrew(['cleanup']);
-  if (cleanup !== 0) recordFailure(failures, 'brew cleanup', cleanup);
+  const cleanup = captureBrew(['cleanup']);
+  writeCommandOutput(cleanup);
+  const cleanupStatus = exitStatus(cleanup);
+  if (cleanupStatus !== 0) recordFailure(failures, 'brew cleanup', cleanupStatus);
+  else if (brewCleanupRemoved(commandOutput(cleanup))) success('Homebrew cache cleaned');
+  else skip('Homebrew cache is already clean');
 }
 
 export async function runUpgradeCommand(platform, args = []) {

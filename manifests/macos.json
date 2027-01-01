@@ -35,6 +35,7 @@
     },
     "official": {
       "label": "Official",
+      "brewGitRemote": "https://github.com/Homebrew/brew",
       "installScript": "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
     }
   },

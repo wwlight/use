@@ -52,7 +52,11 @@ export function listBrewMirrors(manifest) {
       bottleDomain: validateUrl(raw?.bottleDomain, `${id}.bottleDomain`),
       brewGitRemote: validateUrl(raw?.brewGitRemote, `${id}.brewGitRemote`),
     };
-    if (id !== 'official' && (!mirror.apiDomain || !mirror.bottleDomain || !mirror.brewGitRemote)) {
+    if (id === 'official') {
+      if (!mirror.brewGitRemote) {
+        throw new Error('Homebrew mirror official must define a Brew Git URL');
+      }
+    } else if (!mirror.apiDomain || !mirror.bottleDomain || !mirror.brewGitRemote) {
       throw new Error(`Homebrew mirror ${id} must define API, bottle, and Brew Git URLs`);
     }
     return mirror;

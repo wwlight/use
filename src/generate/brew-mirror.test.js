@@ -19,13 +19,20 @@ describe('brew-mirror', () => {
       ['ustc', 'tuna', 'official'],
     );
     assert.match(renderBrewMirrorCatalog(manifest), /^# use-homebrew-mirrors-v1\n/);
-    assert.match(renderBrewMirrorCatalog(manifest), /^official\tOfficial\t-\t-\t-$/m);
+    assert.match(
+      renderBrewMirrorCatalog(manifest),
+      /^official\tOfficial\t-\t-\thttps:\/\/github.com\/Homebrew\/brew$/m,
+    );
     assert.throws(
       () =>
         renderBrewMirrorCatalog({
           brewMirrors: { bad: { label: 'Bad', apiDomain: 'http://insecure.test' } },
         }),
       /https/,
+    );
+    assert.throws(
+      () => renderBrewMirrorCatalog({ brewMirrors: { official: { label: 'Official' } } }),
+      /Brew Git URL/,
     );
   });
   it('keeps on-disk brew catalog current', () => {

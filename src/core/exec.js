@@ -18,23 +18,43 @@ export function buildShellCommandLine(command, args = []) {
     })
     .join(' ');
 }
-export function runCommand(command, args, opts = {}) {
-  if (opts.shell) {
-    return spawnSync(buildShellCommandLine(command, args), {
-      stdio: 'inherit',
-      cwd: opts.cwd,
-      env: opts.env ?? process.env,
-      shell: true,
-      timeout: opts.timeoutMs,
-    });
+function abortIfInterrupted(result) {
+  // spawnSync returns before the CLI SIGINT handler can run, so abort here.
+  // Timeout also kills with SIGTERM; leave that result for the caller.
+  if (result.error?.code !== 'ETIMEDOUT') {
+    if (result.signal === 'SIGINT' || result.status === 130) process.exit(130);
+    if (result.signal === 'SIGTERM' || result.status === 143) process.exit(143);
   }
-  return spawnSync(command, args, {
-    stdio: 'inherit',
+}
+export function runCommand(command, args, opts = {}) {
+  const result = opts.shell
+    ? spawnSync(buildShellCommandLine(command, args), {
+        stdio: 'inherit',
+        cwd: opts.cwd,
+        env: opts.env ?? process.env,
+        shell: true,
+        timeout: opts.timeoutMs,
+      })
+    : spawnSync(command, args, {
+        stdio: 'inherit',
+        cwd: opts.cwd,
+        shell: false,
+        env: opts.env ?? process.env,
+        timeout: opts.timeoutMs,
+      });
+  abortIfInterrupted(result);
+  return result;
+}
+export function captureCommand(command, args, opts = {}) {
+  const result = spawnSync(command, args, {
+    encoding: 'utf8',
     cwd: opts.cwd,
     shell: false,
     env: opts.env ?? process.env,
     timeout: opts.timeoutMs,
   });
+  abortIfInterrupted(result);
+  return result;
 }
 export function runPwsh(scriptPath, args = [], cwd) {
   const cleanArgs = stripDashArgs(args);

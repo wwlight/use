@@ -160,6 +160,23 @@ _brew_mirror_ensure_profile() {
     mv "$tmp" "$profile"
 }
 
+_brew_mirror_same_remote() {
+    local a="${1%.git}" b="${2%.git}"
+    [[ -n "$a" && "$a" == "$b" ]]
+}
+
+# Rewrite origin only when it is not already the official remote.
+_brew_mirror_ensure_git_remote() {
+    local remote="$1" brew_path repo current
+    [[ -n "$remote" && "$remote" != "-" ]] || return 0
+    brew_path=$(_brew_mirror_find_brew) || return 0
+    repo=$("$brew_path" --repository 2>/dev/null) || return 0
+    [[ -d "$repo/.git" ]] || return 0
+    current=$(git -C "$repo" remote get-url origin 2>/dev/null || true)
+    _brew_mirror_same_remote "$current" "$remote" && return 0
+    git -C "$repo" remote set-url origin "$remote"
+}
+
 _brew_mirror_write_config() {
     local mirror="$1"
     local row id label api bottle git config tmp
@@ -188,6 +205,9 @@ _brew_mirror_write_config() {
         fi
     } > "$tmp"
     mv "$tmp" "$config"
+    if [[ "$id" == "official" || "$api" == "-" ]]; then
+        _brew_mirror_ensure_git_remote "$git" || return 1
+    fi
 }
 
 _brew_mirror_persisted_id() {

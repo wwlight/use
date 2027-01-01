@@ -12,6 +12,8 @@ import {
   wingetListInstalled,
   parseScoopExport,
   resolveUpgradeTargets,
+  brewCleanupRemoved,
+  scoopCleanupRemoved,
   wingetUpgradeSucceeded,
 } from './upgrade.js';
 import { WINGET_PACKAGE_ALREADY_INSTALLED, wingetInstallSucceeded } from './setup.js';
@@ -144,6 +146,20 @@ test('lite init skips winget restore', () => {
   const init = fs.readFileSync(path.join(projectRoot(), 'src/commands/init.js'), 'utf8');
   assert.match(init, /if \(profile === 'lite'\) return;/);
   assert.match(init, /restoreWingetPackages\(root\)/);
+});
+
+test('brew cleanup output distinguishes removed files from a clean cache', () => {
+  assert.equal(brewCleanupRemoved(''), false);
+  assert.equal(brewCleanupRemoved('Removing: /opt/homebrew/Cellar/foo/1.0... (12KB)\n'), true);
+  assert.equal(
+    brewCleanupRemoved('==> This operation has freed approximately 12KB of disk space.\n'),
+    true,
+  );
+});
+
+test('scoop cleanup output treats Removing lines as actual cleanup', () => {
+  assert.equal(scoopCleanupRemoved('Everything is shiny now!\n'), false);
+  assert.equal(scoopCleanupRemoved('Removing 7zip: 19.00\nEverything is shiny now!\n'), true);
 });
 
 test('winget upgrade treats already-current packages as success', () => {

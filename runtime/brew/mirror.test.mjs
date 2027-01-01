@@ -27,6 +27,7 @@ if (bashProbe.error || bashProbe.status !== 0) {
 
 const ustc = catalogMirror('ustc');
 const tuna = catalogMirror('tuna');
+const official = catalogMirror('official');
 
 // End-to-end wrapper behavior in a temp HOME.
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'use-brew-mirror-'));
@@ -41,9 +42,18 @@ fs.writeFileSync(
 );
 fs.copyFileSync(helper, path.join(homebrewDir, 'mirror-cli.zsh'));
 const fakeBrew = path.join(bin, 'brew');
+const brewRepo = path.join(temp, 'brew-repo');
+fs.mkdirSync(brewRepo);
+assert.equal(spawnSync('git', ['init', '-b', 'main', brewRepo], { encoding: 'utf8' }).status, 0);
+assert.equal(
+  spawnSync('git', ['-C', brewRepo, 'remote', 'add', 'origin', ustc.brewGitRemote], {
+    encoding: 'utf8',
+  }).status,
+  0,
+);
 fs.writeFileSync(
   fakeBrew,
-  '#!/bin/sh\n[ "$1" = shellenv ] && printf "export PATH=/fake/homebrew/bin:$PATH\\n"\n',
+  '#!/bin/sh\n[ "$1" = shellenv ] && printf "export PATH=/fake/homebrew/bin:$PATH\\n"\n[ "$1" = --repository ] && printf "%s\\n" "$FAKE_BREW_REPO"\n',
 );
 fs.chmodSync(fakeBrew, 0o755);
 fs.writeFileSync(path.join(temp, '.zprofile'), 'export KEEP_THIS_SETTING=yes\n');
@@ -68,6 +78,10 @@ rm -f "$XDG_CONFIG_HOME/homebrew/mirror.zsh"
 brew mirror official >/dev/null
 test "$USE_HOMEBREW_MIRROR" = official
 test -z "\${HOMEBREW_API_DOMAIN+x}"
+test -z "\${HOMEBREW_BREW_GIT_REMOTE+x}"
+test "$(git -C "$FAKE_BREW_REPO" remote get-url origin)" = "$OFFICIAL_GIT"
+brew mirror official >/dev/null
+test "$(git -C "$FAKE_BREW_REPO" remote get-url origin)" = "$OFFICIAL_GIT"
 brew mirror status | grep -q "Active Homebrew mirror: official"
 
 brew shellenv | grep -q '/fake/homebrew/bin'
@@ -103,6 +117,8 @@ const result = spawnSync('bash', ['-c', script], {
     XDG_CONFIG_HOME: path.join(temp, '.config'),
     USTC_API: ustc.apiDomain,
     TUNA_GIT: tuna.brewGitRemote,
+    OFFICIAL_GIT: official.brewGitRemote,
+    FAKE_BREW_REPO: brewRepo,
   },
 });
 assert.equal(result.status, 0, result.stderr || result.stdout);
@@ -117,6 +133,7 @@ assert.ok(!profile.includes('manage.zsh'));
 const persisted = fs.readFileSync(path.join(temp, '.config/homebrew/mirror.zsh'), 'utf8');
 assert.match(persisted, /export USE_HOMEBREW_MIRROR=official/);
 assert.match(persisted, /unset HOMEBREW_API_DOMAIN/);
+assert.match(persisted, /unset HOMEBREW_BREW_GIT_REMOTE/);
 
 fs.writeFileSync(
   path.join(temp, '.zprofile'),

@@ -79,6 +79,34 @@ function removeBrewMirrorLegacy() {
     }
   }
 }
+function sameBrewGitRemote(a, b) {
+  const norm = (value) => String(value || '').replace(/\.git$/i, '');
+  return Boolean(norm(a)) && norm(a) === norm(b);
+}
+/** Point origin at the official remote without setting HOMEBREW_BREW_GIT_REMOTE. */
+function ensureOfficialBrewGitRemote(remote) {
+  if (!remote) return;
+  const brew = findBrewBinary();
+  if (!brew) return;
+  const repoResult = spawnSync(brew, ['--repository'], { encoding: 'utf8', shell: false });
+  const repo = (repoResult.stdout || '').trim();
+  if ((repoResult.status ?? 1) !== 0 || !repo || !fs.existsSync(path.join(repo, '.git'))) return;
+  const current = spawnSync('git', ['-C', repo, 'remote', 'get-url', 'origin'], {
+    encoding: 'utf8',
+    shell: false,
+  });
+  if (
+    (current.status ?? 1) === 0 &&
+    sameBrewGitRemote(String(current.stdout || '').trim(), remote)
+  ) {
+    return;
+  }
+  const set = spawnSync('git', ['-C', repo, 'remote', 'set-url', 'origin', remote], {
+    stdio: 'ignore',
+    shell: false,
+  });
+  if ((set.status ?? 1) !== 0) throw new Error(`Failed to set Homebrew git remote to ${remote}`);
+}
 function writeBrewMirrorConfig(mirrorId) {
   const rows = readBrewMirrorCatalog();
   const row = rows.find((r) => r.id === mirrorId);
@@ -92,6 +120,7 @@ function writeBrewMirrorConfig(mirrorId) {
     lines.push('unset HOMEBREW_API_DOMAIN');
     lines.push('unset HOMEBREW_BOTTLE_DOMAIN');
     lines.push('unset HOMEBREW_BREW_GIT_REMOTE');
+    ensureOfficialBrewGitRemote(row.brewGitRemote);
   } else {
     lines.push(`export HOMEBREW_API_DOMAIN=${row.apiDomain}`);
     lines.push(`export HOMEBREW_BOTTLE_DOMAIN=${row.bottleDomain}`);
