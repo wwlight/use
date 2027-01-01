@@ -7,7 +7,7 @@
 
 ## 一键安装
 
-### macos
+### macos · 交互选择
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/wwlight/use/main/install.sh | bash
@@ -17,7 +17,37 @@ curl -fsSL https://raw.githubusercontent.com/wwlight/use/main/install.sh | bash
 curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy bash
 ```
 
-指定版本时在命令后加 `lite` 或 `full`，例如 `bash -s -- lite`。
+```sh
+curl -fsSL https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy-net bash
+```
+
+### macos · 尝鲜版
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/wwlight/use/main/install.sh | bash -s -- lite
+```
+
+```sh
+curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy bash -s -- lite
+```
+
+```sh
+curl -fsSL https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy-net bash -s -- lite
+```
+
+### macos · 完整版
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/wwlight/use/main/install.sh | bash -s -- full
+```
+
+```sh
+curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy bash -s -- full
+```
+
+```sh
+curl -fsSL https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.sh | USE_ACCEL=ghproxy-net bash -s -- full
+```
 
 ### windows · 执行策略
 
@@ -25,7 +55,7 @@ curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/ma
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-### windows
+### windows · 交互选择
 
 ```powershell
 irm https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
@@ -35,7 +65,37 @@ irm https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
 $env:USE_ACCEL='ghproxy'; irm https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
 ```
 
-指定版本时设置 `$env:USE_PROFILE='lite'` 或 `'full'`。
+```powershell
+$env:USE_ACCEL='ghproxy-net'; irm https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
+```
+
+### windows · 尝鲜版
+
+```powershell
+$env:USE_PROFILE='lite'; irm https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
+```
+
+```powershell
+$env:USE_PROFILE='lite'; $env:USE_ACCEL='ghproxy'; irm https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
+```
+
+```powershell
+$env:USE_PROFILE='lite'; $env:USE_ACCEL='ghproxy-net'; irm https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
+```
+
+### windows · 完整版
+
+```powershell
+$env:USE_PROFILE='full'; irm https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
+```
+
+```powershell
+$env:USE_PROFILE='full'; $env:USE_ACCEL='ghproxy'; irm https://gh-proxy.com/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
+```
+
+```powershell
+$env:USE_PROFILE='full'; $env:USE_ACCEL='ghproxy-net'; irm https://ghproxy.net/https://raw.githubusercontent.com/wwlight/use/main/install.ps1 | iex
+```
 <!-- END GENERATED GITHUB ACCEL DOCS -->
 
 ## 通用命令
@@ -50,6 +110,7 @@ use init                          # 初始化
 use init -- lite                  # 尝鲜版
 use init -- full                  # 完整版
 use backup                        # 备份已装软件到仓库
+use upgrade                       # 更新已装软件并清理缓存
 use setup                         # 从仓库恢复完整软件清单
 use sync                          # 交互选择同步方向
 use sync backup                   # 备份配置 → 仓库
@@ -118,7 +179,7 @@ Get-ChildItem runtime,configs -Recurse -Include *.ps1,*.psm1 | Unblock-File
 │       └── bootstrap/            # 安装阶段（不进 src、不部署）
 ├── src/                          # Node CLI（可移植业务逻辑，仅 JS）
 │   ├── cli.js
-│   ├── commands/                 # init / backup / setup / sync / generate / zsh-plugin / zsh-tools / skills / windows-extras
+│   ├── commands/                 # init / backup / upgrade / setup / sync / generate / zsh-plugin / zsh-tools / skills / windows-extras
 │   ├── core/                     # manifest / paths / platform / args / usage / log / git / spinner / dirs / exec / copy / runtime-lib / runtime-deploy
 │   ├── generate/                 # brew-mirror / github-accel
 │   ├── lib/                      # ↑↓ 菜单等共享库：CLI 静态 import，同时作为载荷部署到 brew/scoop lib（部署清单见 core/runtime-lib.js）
@@ -140,6 +201,7 @@ use init                          # 初始化
 use init -- lite                  # 尝鲜版（Brewfile.lite）
 use init -- full                  # 完整版（Brewfile）
 use backup                        # 导出 Brewfile，并生成 Brewfile.lite
+use upgrade                       # brew update、upgrade，然后 cleanup
 use setup                         # 从 Brewfile 恢复完整软件清单
 ```
 
@@ -188,15 +250,24 @@ configs/macos/
 ```sh
 use pm                            # 安装 scoop，交互选加速镜像
 use pm -- ghproxy                 # gh-proxy.com 加速镜像
+use pm -- ghproxy-net             # ghproxy.net 加速镜像
 use pm -- official                # 官方源
 use init                          # 初始化（会启用已选加速）
-use init -- lite                  # 尝鲜版
+use init -- lite                  # 尝鲜版（不含 winget）
 use init -- full                  # 完整版
 ```
 <!-- END GENERATED GITHUB ACCEL WINDOWS PM -->
 
+```sh
+use backup                        # 导出 Scoop 清单，并刷新 winget/backup.json
+use upgrade                       # 更新 Scoop 与 winget 清单中的软件，然后清理缓存
+use upgrade -- scoop              # 只更新 Scoop 并清理缓存
+use upgrade -- winget             # 只更新 winget 清单中的软件，然后清理缓存
+use setup                         # 从 Scoop 与 winget 清单恢复软件
+```
+
 > [!NOTE]
-> `use pm` / `use init` 会配置 GitHub URL 镜像与 aria2 多线程下载。
+> `use pm` / `use init` 会配置 GitHub URL 镜像与 aria2 多线程下载。`use init -- full` / `use setup` 会按 `winget/backup.json` 恢复已记录软件；`use init -- lite` 跳过 winget。
 
 ### windows 专属命令
 
@@ -217,6 +288,8 @@ configs/windows/
 │   ├── backup.json               # Scoop 应用备份
 │   ├── backup.lite.json          # 尝鲜版最小依赖
 │   └── scoop.zsh                 # zsh：scoop mirror / services
+├── winget/
+│   └── backup.json               # winget 应用备份
 ├── starship.lua                  # cmd 下 clink + starship
 ├── tealdeer.toml                 # tldr 配置
 └── utils.zsh                     # 自定义函数
@@ -231,6 +304,7 @@ configs/windows/
 scoop mirror                      # 交互选择（↑↓ Select  Enter Confirm  Esc/Ctrl+C Cancel；回车选中当前 * 则直接退出）
 scoop mirror status               # 显示当前镜像与下载规则
 scoop mirror ghproxy              # 直接切换到 gh-proxy.com
+scoop mirror ghproxy-net          # 直接切换到 ghproxy.net
 scoop mirror official             # 恢复官方源
 ```
 <!-- END GENERATED GITHUB ACCEL SCOOP MIRROR -->

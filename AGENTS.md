@@ -32,7 +32,7 @@
 
 ## 生成与部署
 
-带 `BEGIN/END GENERATED` 的块、`configs/macos/brew/mirrors.tsv`、`Brewfile.lite`、`backup.lite.json` 由命令写出。修改这些文件时，使用对应命令重新生成。
+带 `BEGIN/END GENERATED` 的块、`configs/macos/brew/mirrors.tsv`、`Brewfile.lite`、`backup.lite.json`、`configs/windows/winget/backup.json` 由命令写出。修改这些文件时，使用对应命令重新生成。
 
 - 修改 GitHub 加速或 README 安装段：`use generate github-accel`
 - 修改 Homebrew 镜像目录：`use generate brew-mirror`
@@ -40,7 +40,7 @@
 
 `use generate` 仅更新仓库。`configs/common/github-accel.zsh` 同步到本机使用 `use sync restore`。Homebrew / Scoop helper 与 `mirrors.tsv` 部署使用 `use pm`；`use sync` 发现 runtime 过期时会提示重新执行 `use pm`。
 
-`use backup` 会导出当前机器已装软件，并生成 lite 清单。修改 `brewLiteItems` 或 `scoopLiteApps` 后，在对应平台执行 `use backup`。
+`use backup` 会导出当前机器已装软件，并生成 lite 清单。Windows 还会按 `configs/windows/winget/backup.json` 里已记录的包刷新该文件。修改 `brewLiteItems` 或 `scoopLiteApps` 后，在对应平台执行 `use backup`。
 
 ## Sync
 

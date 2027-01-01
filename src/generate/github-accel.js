@@ -143,8 +143,8 @@ function hostLabel(prefix) {
   }
 }
 
-/** README advertises the default accel mirror; code configs carry them all. */
-const README_MAX_MIRRORS = 1;
+/** README advertises at most this many accel mirrors; code configs carry them all. */
+const README_MAX_MIRRORS = 2;
 
 function padComment(command, width) {
   return command.padEnd(width);
@@ -160,7 +160,7 @@ function windowsPmDocs(mirrors) {
     ),
     `${padComment('use pm -- official', width)}# 官方源`,
     `${padComment('use init', width)}# 初始化（会启用已选加速）`,
-    `${padComment('use init -- lite', width)}# 尝鲜版`,
+    `${padComment('use init -- lite', width)}# 尝鲜版（不含 winget）`,
     `${padComment('use init -- full', width)}# 完整版`,
   ];
   return codeBlock('sh', lines.join('\n'));
@@ -193,27 +193,51 @@ function readmeDocs(mirrors) {
     '',
     '## 一键安装',
     '',
-    '### macos',
+    '### macos · 交互选择',
     '',
     commandVariants(`${useBase}/install.sh`, shown, {
       language: 'sh',
       command: (url, accel) => shInstallCommand(url, accel, null),
     }),
     '',
-    '指定版本时在命令后加 `lite` 或 `full`，例如 `bash -s -- lite`。',
+    '### macos · 尝鲜版',
+    '',
+    commandVariants(`${useBase}/install.sh`, shown, {
+      language: 'sh',
+      command: (url, accel) => shInstallCommand(url, accel, 'lite'),
+    }),
+    '',
+    '### macos · 完整版',
+    '',
+    commandVariants(`${useBase}/install.sh`, shown, {
+      language: 'sh',
+      command: (url, accel) => shInstallCommand(url, accel, 'full'),
+    }),
     '',
     '### windows · 执行策略',
     '',
     codeBlock('powershell', 'Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser'),
     '',
-    '### windows',
+    '### windows · 交互选择',
     '',
     commandVariants(`${useBase}/install.ps1`, shown, {
       language: 'powershell',
       command: (url, accel) => psInstallCommand(url, accel, null),
     }),
     '',
-    "指定版本时设置 `$env:USE_PROFILE='lite'` 或 `'full'`。",
+    '### windows · 尝鲜版',
+    '',
+    commandVariants(`${useBase}/install.ps1`, shown, {
+      language: 'powershell',
+      command: (url, accel) => psInstallCommand(url, accel, 'lite'),
+    }),
+    '',
+    '### windows · 完整版',
+    '',
+    commandVariants(`${useBase}/install.ps1`, shown, {
+      language: 'powershell',
+      command: (url, accel) => psInstallCommand(url, accel, 'full'),
+    }),
   ];
   return sections.join('\n');
 }

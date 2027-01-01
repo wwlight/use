@@ -9,7 +9,9 @@ import { staleScoopRuntimeFiles } from '../pm/scoop/deploy.js';
 import { mirrorIdByPrefix, readActiveScoopMirrorPrefix } from '../pm/scoop/mirror.js';
 import { checkGithubAccelGenerated } from '../generate/github-accel.js';
 import { checkBrewMirrorGenerated } from '../generate/brew-mirror.js';
+import { loadManifest } from '../core/manifest.js';
 import { readSkillLock, skillLockLocal } from './skills.js';
+import { wingetBackupPackages } from './backup.js';
 import { readSyncItems } from '../sync/pairs.js';
 
 function commandPath(name) {
@@ -141,6 +143,21 @@ export function runDoctorCommand(platform) {
       const prefix = readActiveScoopMirrorPrefix();
       ok(`Scoop 镜像 ${mirrorIdByPrefix(prefix) || prefix || 'official'}`);
     } else fail('未找到 Scoop；请执行 use pm');
+    const winget = commandPath('winget');
+    if (winget) ok(`winget ${winget}`);
+    else fail('未找到 winget');
+    try {
+      const win = loadManifest('windows');
+      if (!win.wingetBackup) throw new Error('windows manifest is missing wingetBackup');
+      const backupPath = path.join(root, win.wingetBackup);
+      if (!fs.existsSync(backupPath)) {
+        throw new Error(`winget backup file not found: ${win.wingetBackup}`);
+      }
+      const apps = wingetBackupPackages(JSON.parse(fs.readFileSync(backupPath, 'utf8')));
+      ok(`winget 清单 ${apps.length} 个软件`);
+    } catch (err) {
+      fail(err.message);
+    }
   }
 
   const mapped = cliMapped(root);

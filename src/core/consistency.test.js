@@ -119,4 +119,17 @@ describe('cross-language consistency', () => {
     const names = (lite.apps || []).map((app) => app.Name).sort();
     assert.deepEqual(names, [...win.scoopLiteApps].sort(), 'scoop lite backup app list');
   });
+
+  it('winget backup json lists package identifiers', () => {
+    const win = loadManifest('windows');
+    const backup = JSON.parse(read(win.wingetBackup));
+    const ids = (backup.Sources || [])
+      .flatMap((source) => source.Packages || [])
+      .map((pkg) => pkg.PackageIdentifier);
+    assert.ok(ids.length > 0, 'winget backup must list packages');
+    assert.equal(
+      ids.every((id) => typeof id === 'string' && id.trim()),
+      true,
+    );
+  });
 });

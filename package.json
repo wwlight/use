@@ -12,6 +12,7 @@
     "pm": "node ./src/cli.js pm",
     "init": "node ./src/cli.js init",
     "backup": "node ./src/cli.js backup",
+    "upgrade": "node ./src/cli.js upgrade",
     "setup": "node ./src/cli.js setup",
     "sync": "node ./src/cli.js sync",
     "skills": "node ./src/cli.js skills",

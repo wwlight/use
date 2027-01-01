@@ -3,7 +3,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { resolveZshPluginUpdate } from './zsh-plugin.js';
-import { normalizeScoopBackup, renderBrewLite } from './backup.js';
+import { normalizeScoopBackup, renderBrewLite, renderWingetBackup } from './backup.js';
+import {
+  WINGET_LIST_NOT_FOUND,
+  WINGET_UPDATE_NOT_APPLICABLE,
+  wingetDetailsPackageName,
+  wingetListContainsId,
+  wingetListInstalled,
+  parseScoopExport,
+  resolveUpgradeTargets,
+  wingetUpgradeSucceeded,
+} from './upgrade.js';
+import { WINGET_PACKAGE_ALREADY_INSTALLED, wingetInstallSucceeded } from './setup.js';
 import { loadManifest, resolveProfileArtifact } from '../core/manifest.js';
 import { projectRoot } from '../core/paths.js';
 
@@ -91,4 +102,180 @@ test('backup normalizes scoop export for import without snapshot noise', () => {
       Info: '64bit, Held package',
     },
   ]);
+});
+
+test('scoop export parser reads versions and held apps', () => {
+  const apps = parseScoopExport(
+    JSON.stringify({
+      apps: [
+        { Name: '7zip', Version: '26.07', Info: '' },
+        { Name: 'git', Version: '2.52.0', Info: 'Held package' },
+        { Name: 'Monaspace-NF-Mono', Version: '3.5.1', Info: '' },
+      ],
+    }),
+  );
+  assert.deepEqual(apps, [
+    { name: '7zip', version: '26.07', held: false },
+    { name: 'git', version: '2.52.0', held: true },
+    { name: 'Monaspace-NF-Mono', version: '3.5.1', held: false },
+  ]);
+});
+
+test('upgrade targets default to both Windows managers', () => {
+  assert.deepEqual(resolveUpgradeTargets('windows', []), { scoop: true, winget: true });
+  assert.deepEqual(resolveUpgradeTargets('windows', ['scoop']), { scoop: true, winget: false });
+  assert.deepEqual(resolveUpgradeTargets('windows', ['--', 'winget']), {
+    scoop: false,
+    winget: true,
+  });
+  assert.deepEqual(resolveUpgradeTargets('windows', ['--scoop']), { scoop: true, winget: false });
+  assert.throws(() => resolveUpgradeTargets('windows', ['brew']), /Unknown argument/);
+  assert.throws(() => resolveUpgradeTargets('macos', ['scoop']), /Unknown argument/);
+  assert.deepEqual(resolveUpgradeTargets('macos', []), { scoop: false, winget: false });
+});
+
+test('winget list distinguishes missing packages from query failures', () => {
+  assert.equal(wingetListInstalled(0), true);
+  assert.equal(wingetListInstalled(WINGET_LIST_NOT_FOUND), false);
+  assert.equal(wingetListInstalled(1), null);
+});
+
+test('lite init skips winget restore', () => {
+  const init = fs.readFileSync(path.join(projectRoot(), 'src/commands/init.js'), 'utf8');
+  assert.match(init, /if \(profile === 'lite'\) return;/);
+  assert.match(init, /restoreWingetPackages\(root\)/);
+});
+
+test('winget upgrade treats already-current packages as success', () => {
+  assert.equal(wingetUpgradeSucceeded(0), true);
+  assert.equal(wingetUpgradeSucceeded(WINGET_UPDATE_NOT_APPLICABLE), true);
+  assert.equal(wingetUpgradeSucceeded(WINGET_UPDATE_NOT_APPLICABLE | 0), true);
+  assert.equal(wingetUpgradeSucceeded(1), false);
+});
+
+test('winget list detects a package that still has an upgrade', () => {
+  const outdated = [
+    '名称       ID                   版本    可用',
+    '-----------------------------------------------',
+    'PowerShell Microsoft.PowerShell 7.7.0.0 7.7.1.0',
+    '1 升级可用。',
+  ].join('\n');
+  const current = '找不到与输入条件匹配的已安装程序包。';
+  assert.equal(wingetListContainsId(outdated, 'Microsoft.PowerShell'), true);
+  assert.equal(wingetListContainsId(current, 'Microsoft.PowerShell'), false);
+  assert.equal(wingetListContainsId('Raycast 9PFXXSHC64H3 2.18.1.0', '9PFXXSHC64H3'), true);
+});
+
+test('winget details output yields the product name', () => {
+  assert.equal(
+    wingetDetailsPackageName('Raycast [9PFXXSHC64H3]\n版本: 2.18.1.0\n', '9PFXXSHC64H3'),
+    'Raycast',
+  );
+  assert.equal(
+    wingetDetailsPackageName('微信输入法 [XPFFFP686NDRDZ]\n版本: 3.0.4.27\n', 'XPFFFP686NDRDZ'),
+    '微信输入法',
+  );
+  assert.equal(
+    wingetDetailsPackageName(
+      'PowerShell [Microsoft.PowerShell]\n版本: 7.7.0.0\n',
+      'Microsoft.PowerShell',
+    ),
+    'PowerShell',
+  );
+  assert.equal(
+    wingetDetailsPackageName('找不到与输入条件匹配的已安装程序包。', '9PFXXSHC64H3'),
+    '',
+  );
+});
+
+test('winget install treats already-installed packages as success', () => {
+  assert.equal(wingetInstallSucceeded(0), true);
+  assert.equal(wingetInstallSucceeded(WINGET_PACKAGE_ALREADY_INSTALLED), true);
+  assert.equal(wingetInstallSucceeded(WINGET_PACKAGE_ALREADY_INSTALLED | 0), true);
+  assert.equal(wingetInstallSucceeded(1), false);
+});
+
+test('backup keeps recorded winget packages even when they are not detected', () => {
+  const previous = {
+    $schema: 'https://aka.ms/winget-packages.schema.2.0.json',
+    Sources: [
+      {
+        Packages: [{ PackageIdentifier: '9PFXXSHC64H3' }, { PackageIdentifier: 'XPFFFP686NDRDZ' }],
+        SourceDetails: {
+          Argument: 'https://storeedgefd.dsx.mp.microsoft.com/v9.0',
+          Identifier: 'StoreEdgeFD',
+          Name: 'msstore',
+          Type: 'Microsoft.Rest',
+        },
+      },
+    ],
+  };
+  const rendered = renderWingetBackup(
+    { $schema: previous.$schema, Sources: [] },
+    previous,
+    new Set(),
+  );
+  const backup = JSON.parse(rendered.content);
+  assert.equal(rendered.written, 2);
+  assert.deepEqual(
+    rendered.missing.map((app) => app.id),
+    ['9PFXXSHC64H3', 'XPFFFP686NDRDZ'],
+  );
+  assert.deepEqual(
+    backup.Sources[0].Packages.map((pkg) => pkg.PackageIdentifier),
+    ['9PFXXSHC64H3', 'XPFFFP686NDRDZ'],
+  );
+  assert.equal(backup.Sources.length, 1);
+});
+
+test('backup keeps only packages recorded in the winget json', () => {
+  const previous = {
+    $schema: 'https://aka.ms/winget-packages.schema.2.0.json',
+    Sources: [
+      {
+        Packages: [{ PackageIdentifier: '9PFXXSHC64H3' }, { PackageIdentifier: 'XPFFFP686NDRDZ' }],
+        SourceDetails: {
+          Argument: 'https://storeedgefd.dsx.mp.microsoft.com/v9.0',
+          Identifier: 'StoreEdgeFD',
+          Name: 'msstore',
+          Type: 'Microsoft.Rest',
+        },
+      },
+    ],
+  };
+  const rendered = renderWingetBackup(
+    {
+      $schema: 'https://aka.ms/winget-packages.schema.2.0.json',
+      Sources: [
+        {
+          Packages: [
+            { PackageIdentifier: 'Microsoft.PowerShell' },
+            { PackageIdentifier: 'XPFFFP686NDRDZ' },
+          ],
+          SourceDetails: {
+            Argument: 'https://storeedgefd.dsx.mp.microsoft.com/v9.0',
+            Identifier: 'StoreEdgeFD',
+            Name: 'msstore',
+            Type: 'Microsoft.Rest',
+          },
+        },
+      ],
+    },
+    previous,
+    new Set(['9PFXXSHC64H3']),
+  );
+  const backup = JSON.parse(rendered.content);
+  assert.equal(rendered.written, 2);
+  assert.deepEqual(rendered.missing, []);
+  assert.deepEqual(
+    backup.Sources[0].Packages.map((pkg) => pkg.PackageIdentifier),
+    ['9PFXXSHC64H3', 'XPFFFP686NDRDZ'],
+  );
+  assert.equal(backup.Sources[0].SourceDetails.Name, 'msstore');
+  assert.equal(
+    backup.Sources.flatMap((source) => source.Packages).some(
+      (pkg) => pkg.PackageIdentifier === 'Microsoft.PowerShell',
+    ),
+    false,
+  );
 });

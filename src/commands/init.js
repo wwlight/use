@@ -14,6 +14,7 @@ import { formatAlignedChoices, runMenuSelect } from '../lib/menu-select.js';
 import { canOpenTerminal } from '../lib/tty-term.js';
 import { restoreBrewPackages } from '../pm/brew/index.js';
 import { restoreScoopPackages } from '../pm/scoop/import.js';
+import { restoreWingetPackages } from './setup.js';
 import { runZshInstallCommand } from './windows-extras.js';
 import { runZshPluginCommand } from './zsh-plugin.js';
 import { runConfigSync } from '../sync/engine.js';
@@ -76,6 +77,10 @@ async function restorePackages(platform, profile) {
   info('Restoring dependencies from the Scoop backup...');
   await restoreScoopPackages(root, profile);
   success('Scoop packages restored');
+  if (profile === 'lite') return;
+  info('Restoring winget packages...');
+  restoreWingetPackages(root);
+  success('winget packages restored');
 }
 export async function runInitCommand(platform, args) {
   markCliInteractive();

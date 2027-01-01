@@ -12,6 +12,7 @@
   },
   "scoopBackup": "configs/windows/scoop/backup.json",
   "scoopBackupLite": "configs/windows/scoop/backup.lite.json",
+  "wingetBackup": "configs/windows/winget/backup.json",
   "profileArtifacts": {
     "lite": "scoopBackupLite",
     "full": "scoopBackup"

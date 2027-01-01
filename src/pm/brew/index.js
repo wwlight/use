@@ -162,7 +162,7 @@ export function runBrew(args, cwd = projectRoot()) {
   if (!brew) throw new Error('brew not found; run use pm first');
   const mirrorId = activeBrewMirrorId();
   const env = { ...(mirrorId && hasMirror(mirrorId) ? brewMirrorEnv(mirrorId) : process.env) };
-  env.HOMEBREW_NO_AUTO_UPDATE = '1';
+  if (args[0] !== 'update') env.HOMEBREW_NO_AUTO_UPDATE = '1';
   return exitStatus(runCommand(brew, args, { cwd, env }));
 }
 export async function runBrewPmCommand(args = []) {

@@ -23,22 +23,24 @@ describe('use cli', () => {
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /use — 管理个人开发环境/);
     assert.match(result.stdout, /use sync/);
+    assert.match(result.stdout, /upgrade/);
     assert.match(result.stdout, /recover/);
     assert.match(result.stdout, /--dry-run/);
     assert.match(result.stdout, /选项：/);
     assert.match(result.stdout, /--no-update/);
-    assert.match(result.stdout, /use doctor/);
-    assert.match(result.stdout, /use zsh-tools/);
+    assert.match(result.stdout, /doctor/);
+    assert.match(result.stdout, /zsh-tools/);
     assert.match(result.stdout, /用法：/);
     assert.doesNotMatch(result.stdout, /Usage:/);
     if (process.platform === 'darwin') {
       assert.match(result.stdout, /ustc\|tuna\|official/);
-      assert.doesNotMatch(result.stdout, /use clink/);
+      assert.doesNotMatch(result.stdout, /clink/);
       assert.doesNotMatch(result.stdout, /Windows/);
     }
     if (process.platform === 'win32') {
       assert.match(result.stdout, /ghproxy\|ghproxy-net\|ghfast\|official/);
-      assert.match(result.stdout, /use clink/);
+      assert.match(result.stdout, /use upgrade \[-- scoop\|winget\]/);
+      assert.match(result.stdout, /clink/);
     }
   });
 
@@ -129,6 +131,7 @@ describe('use cli', () => {
     assert.match(result.stderr, /Node /);
     assert.match(result.stderr, /仓库 /);
     assert.match(result.stderr, /doctor 完成|doctor 发现/);
+    if (process.platform === 'win32') assert.match(result.stderr, /winget /);
     assert.ok(result.status === 0 || result.status === 1);
   });
 });

@@ -1,11 +1,27 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { step, success, warn, error } from '../core/log.js';
 import { loadManifest } from '../core/manifest.js';
 import { projectRoot } from '../core/paths.js';
 import { runBrew } from '../pm/brew/index.js';
 import { mirrorPrefixes, stripMirrorPrefix } from '../lib/mirror-url.js';
+const WINGET_SCHEMA = 'https://aka.ms/winget-packages.schema.2.0.json';
+const WINGET_SOURCE_DETAILS = {
+  msstore: {
+    Argument: 'https://storeedgefd.dsx.mp.microsoft.com/v9.0',
+    Identifier: 'StoreEdgeFD',
+    Name: 'msstore',
+    Type: 'Microsoft.Rest',
+  },
+  winget: {
+    Argument: 'https://cdn.winget.microsoft.com/cache',
+    Identifier: 'Microsoft.Winget.Source_8wekyb3d8bbwe',
+    Name: 'winget',
+    Type: 'Microsoft.PreIndexed.Package',
+  },
+};
 const BREW_DIRECTIVE = /^\s*(tap|brew|cask|mas|vscode|whalebrew)\s+"([^"]+)"/;
 /** Write content to file only when it differs from the current bytes. */
 function atomicWriteIfChanged(filePath, content) {
@@ -150,6 +166,124 @@ function writeScoopLiteBackup(root, manifest) {
   atomicWriteIfChanged(litePath, `${JSON.stringify({ buckets, apps }, null, 4)}\n`);
   return { ok: true, missing, written: apps.length };
 }
+/** Read recorded winget package IDs from the backup JSON. */
+export function wingetBackupPackages(backup) {
+  const apps = [];
+  const seen = new Set();
+  for (const source of backup?.Sources || []) {
+    const sourceName = cleanField(source?.SourceDetails?.Name, 'Sources.SourceDetails.Name');
+    for (const pkg of source.Packages || []) {
+      const id = cleanField(pkg?.PackageIdentifier, 'PackageIdentifier');
+      if (!id) throw new Error('winget backup packages require PackageIdentifier');
+      if (!sourceName) throw new Error(`winget backup package ${id} is missing source name`);
+      if (seen.has(id)) throw new Error(`Duplicate winget backup package: ${id}`);
+      seen.add(id);
+      apps.push({ id, source: sourceName, details: source.SourceDetails });
+    }
+  }
+  if (apps.length === 0) throw new Error('winget backup must list at least one package');
+  return apps;
+}
+function wingetSourceDetails(sourceName, exported, previous) {
+  for (const source of exported?.Sources || []) {
+    if (source?.SourceDetails?.Name === sourceName) return source.SourceDetails;
+  }
+  for (const source of previous?.Sources || []) {
+    if (source?.SourceDetails?.Name === sourceName) return source.SourceDetails;
+  }
+  return WINGET_SOURCE_DETAILS[sourceName] || null;
+}
+/** Keep recorded winget packages; undetected IDs stay in the backup JSON. */
+export function renderWingetBackup(exported, previous, installedIds = new Set()) {
+  const apps = wingetBackupPackages(previous);
+  const exportedById = new Map();
+  for (const source of exported?.Sources || []) {
+    for (const pkg of source.Packages || []) {
+      const id = String(pkg?.PackageIdentifier || '').trim();
+      if (id) exportedById.set(id, source?.SourceDetails?.Name || '');
+    }
+  }
+  const grouped = new Map();
+  const missing = [];
+  for (const app of apps) {
+    const exportedSource = exportedById.get(app.id);
+    const detected = Boolean(exportedSource) || installedIds.has(app.id);
+    if (!detected) missing.push(app);
+    const sourceName = exportedSource || app.source;
+    if (!grouped.has(sourceName)) grouped.set(sourceName, []);
+    grouped.get(sourceName).push({ PackageIdentifier: app.id });
+  }
+  const sources = [];
+  for (const [sourceName, packages] of grouped) {
+    const details = wingetSourceDetails(sourceName, exported, previous);
+    if (!details) throw new Error(`Unknown winget source: ${sourceName}`);
+    sources.push({ Packages: packages, SourceDetails: details });
+  }
+  if (sources.length === 0) throw new Error('winget backup must list at least one package');
+  return {
+    content: `${JSON.stringify({ $schema: exported?.$schema || previous?.$schema || WINGET_SCHEMA, Sources: sources }, null, 4)}\n`,
+    missing,
+    written: apps.length,
+  };
+}
+function runWinget(args) {
+  return spawnSync('winget', args, {
+    encoding: 'utf8',
+    shell: false,
+    windowsHide: true,
+  });
+}
+function wingetInstalled(id, source) {
+  const result = runWinget([
+    'list',
+    '--id',
+    id,
+    '--exact',
+    '--source',
+    source,
+    '--accept-source-agreements',
+    '--disable-interactivity',
+  ]);
+  return (result.status ?? 1) === 0;
+}
+function writeWingetBackup(root, manifest) {
+  if (!manifest.wingetBackup) throw new Error('windows manifest is missing wingetBackup');
+  const backupPath = path.join(root, manifest.wingetBackup);
+  if (!fs.existsSync(backupPath))
+    throw new Error(`winget backup file not found: ${manifest.wingetBackup}`);
+  const previous = JSON.parse(fs.readFileSync(backupPath, 'utf8'));
+  const apps = wingetBackupPackages(previous);
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'use-winget-export-'));
+  const exportPath = path.join(tmpDir, 'export.json');
+  try {
+    const exported = runWinget([
+      'export',
+      '-o',
+      exportPath,
+      '--accept-source-agreements',
+      '--disable-interactivity',
+    ]);
+    if ((exported.status ?? 1) !== 0) {
+      throw new Error(exported.stderr || exported.stdout || 'winget export failed');
+    }
+    const data = JSON.parse(fs.readFileSync(exportPath, 'utf8'));
+    const exportedIds = new Set();
+    for (const source of data.Sources || []) {
+      for (const pkg of source.Packages || []) {
+        if (pkg?.PackageIdentifier) exportedIds.add(pkg.PackageIdentifier);
+      }
+    }
+    const installedIds = new Set();
+    for (const app of apps) {
+      if (exportedIds.has(app.id) || wingetInstalled(app.id, app.source)) installedIds.add(app.id);
+    }
+    const result = renderWingetBackup(data, previous, installedIds);
+    atomicWriteIfChanged(backupPath, result.content);
+    return result;
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
 export async function runBackupCommand(platform) {
   const root = projectRoot();
   step('Backing up installed packages...');
@@ -195,9 +329,21 @@ export async function runBackupCommand(platform) {
     if (missing.length > 0) {
       warn(`Not installed from the lite manifest; skipped: ${missing.join(', ')}`);
     }
-    return 0;
   } catch (err) {
     error(`Failed to generate lite backup: ${err.message}`);
+    return 1;
+  }
+  try {
+    const { missing, written } = writeWingetBackup(root, manifest);
+    success(`Generated winget backup (${written} apps): ${manifest.wingetBackup}`);
+    if (missing.length > 0) {
+      warn(
+        `Not detected on this machine; kept in the winget backup: ${missing.map((app) => app.id).join(', ')}`,
+      );
+    }
+    return 0;
+  } catch (err) {
+    error(`Failed to generate winget backup: ${err.message}`);
     return 1;
   }
 }
