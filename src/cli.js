@@ -14,6 +14,7 @@ import {
 import { runGenerateCommand } from './commands/generate.js';
 import { runSkillsCommand } from './commands/skills.js';
 import { runZshPluginCommand } from './commands/zsh-plugin.js';
+import { runZshToolsCommand } from './commands/zsh-tools.js';
 import { runRepoUpdateCommand } from './commands/repo-update.js';
 import { runRegisterCommand } from './commands/register.js';
 import { runDoctorCommand } from './commands/doctor.js';
@@ -44,6 +45,10 @@ const COMMANDS = {
   'zsh-plugin': {
     platforms: ['macos', 'windows'],
     run: (_platform, args) => runZshPluginCommand(args),
+  },
+  'zsh-tools': {
+    platforms: ['macos', 'windows'],
+    run: () => runZshToolsCommand(),
   },
   skills: { platforms: ['macos', 'windows'], run: (_platform, args) => runSkillsCommand(args) },
   generate: { platforms: ['macos', 'windows'], run: (_platform, args) => runGenerateCommand(args) },

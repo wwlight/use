@@ -10,6 +10,7 @@ import { mirrorIdByPrefix, readActiveScoopMirrorPrefix } from '../pm/scoop/mirro
 import { checkGithubAccelGenerated } from '../generate/github-accel.js';
 import { checkBrewMirrorGenerated } from '../generate/brew-mirror.js';
 import { readSkillLock, skillLockLocal } from './skills.js';
+import { readSyncItems } from '../sync/pairs.js';
 
 function commandPath(name) {
   const result = spawnSync(process.platform === 'win32' ? 'where' : 'which', [name], {
@@ -76,6 +77,24 @@ function cliMapped(root) {
   }
 }
 
+export function staleRestoreLocals(items, root) {
+  const stale = [];
+  for (const item of items) {
+    if (item.directory || item.defaultSelected === false) continue;
+    const localAbs = expandPath(item.local);
+    const repoAbs = path.join(root, item.repo);
+    if (!fs.existsSync(repoAbs)) continue;
+    try {
+      if (!fs.existsSync(localAbs) || !fs.readFileSync(repoAbs).equals(fs.readFileSync(localAbs))) {
+        stale.push(formatLocalDisplay(localAbs));
+      }
+    } catch {
+      stale.push(formatLocalDisplay(localAbs));
+    }
+  }
+  return stale;
+}
+
 function brewMirrorId() {
   const file = brewMirrorConfigFile();
   if (!fs.existsSync(file)) return '';
@@ -135,6 +154,13 @@ export function runDoctorCommand(platform) {
     const stale = platform === 'macos' ? staleBrewRuntimeFiles(root) : staleScoopRuntimeFiles(root);
     if (stale.length === 0) ok('运行时 helper 与当前仓库一致');
     else warn(`${stale.length} 个运行时 helper 已过期；请执行 use pm`);
+
+    const staleConfigs = staleRestoreLocals(
+      readSyncItems(platform, '2', undefined, { defaultsOnly: true }),
+      root,
+    );
+    if (staleConfigs.length === 0) ok('同步配置与仓库一致');
+    else fail(`${staleConfigs.length} 个配置与仓库不一致；请执行 use sync restore`);
   }
 
   try {

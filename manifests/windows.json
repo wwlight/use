@@ -53,7 +53,6 @@
   "sync": {
     "toRepo": [
       { "local": "~/.zshrc", "repo": "configs/windows/.zshrc", "backup": true },
-      { "local": "~/.bashrc", "repo": "configs/windows/.bashrc", "backup": true },
       { "local": "~/.zsh/functions/_eza", "repo": "configs/common/_eza", "restoreOnly": true },
       { "local": "~/.zsh/functions/utils.zsh", "repo": "configs/windows/utils.zsh" },
       { "local": "~/.zsh/functions/aliases.win.zsh", "repo": "configs/windows/aliases.zsh" },
@@ -80,8 +79,9 @@
         "defaultSelected": false
       },
       {
-        "local": "{scoopDir}/apps/tealdeer/current/config.toml",
-        "repo": "configs/windows/tealdeer.toml"
+        "local": "{scoopDir}/persist/tealdeer/config.toml",
+        "repo": "configs/windows/tealdeer.toml",
+        "replaces": ["{scoopDir}/apps/tealdeer/current/config.toml"]
       }
     ]
   },

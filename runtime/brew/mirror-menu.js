@@ -11,26 +11,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-function findRepoRoot(startDir) {
-  let dir = path.resolve(startDir);
-  for (;;) {
-    if (fs.existsSync(path.join(dir, 'manifests', 'common.json'))) return dir;
-    const parent = path.dirname(dir);
-    if (parent === dir) return null;
-    dir = parent;
-  }
-}
-
 async function loadMenuModule() {
-  const candidates = [path.join(here, 'menu-select.js')];
-  const root = findRepoRoot(here);
-  if (root) candidates.push(path.join(root, 'src/lib/menu-select.js'));
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      return import(pathToFileURL(candidate).href);
-    }
+  const candidate = path.join(here, 'menu-select.js');
+  if (fs.existsSync(candidate)) {
+    return import(pathToFileURL(candidate).href);
   }
-  throw new Error('menu-select.js not found (re-run use pm / sync)');
+  throw new Error('menu-select.js not found (re-run use pm)');
 }
 
 function loadCatalogRows(catalogPath) {

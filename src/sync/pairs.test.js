@@ -65,6 +65,18 @@ test('readSyncPairLines excludes restoreOnly on backup direction', () => {
     lines.some((line) => line.includes('mirror-cli.zsh')),
     false,
   );
+  assert.equal(
+    lines.some((line) => line.includes('.bashrc')),
+    false,
+  );
+  assert.equal(
+    lines.some((line) => line.includes('.bash_profile')),
+    false,
+  );
+  assert.equal(
+    lines.some((line) => line.includes('.zshenv')),
+    false,
+  );
 });
 test('runtime pm helpers are not part of config sync', () => {
   clearManifestCache();
@@ -88,6 +100,11 @@ test('runtime pm helpers are not part of config sync', () => {
     false,
   );
   assert.ok(win.some((line) => line.includes('.zshrc')));
+  assert.ok(win.some((line) => line.includes('persist/tealdeer/config.toml')));
+  assert.equal(
+    win.some((line) => line.includes('apps/tealdeer/current/config.toml')),
+    false,
+  );
 });
 
 test('syncGroupKey buckets home path prefixes', () => {

@@ -40,11 +40,23 @@
   "sync": {
     "toRepo": [
       { "local": "~/.zshrc", "repo": "configs/macos/.zshrc", "backup": true },
-      { "local": "~/.bashrc", "repo": "configs/macos/.bashrc", "backup": true },
+      {
+        "local": "~/.zshenv",
+        "repo": "configs/macos/.zshenv",
+        "restoreOnly": true,
+        "backup": true
+      },
+      {
+        "local": "~/.bash_profile",
+        "repo": "configs/macos/.bash_profile",
+        "restoreOnly": true,
+        "backup": true,
+        "replaces": ["~/.profile"]
+      },
       { "local": "~/.zsh/functions/utils.zsh", "repo": "configs/macos/utils.zsh" },
       { "local": "~/.config/ghostty/config", "repo": "configs/macos/ghostty_config" },
       {
-        "local": "~/Library/Application Support/tealdeer/config.toml",
+        "local": "~/.config/tealdeer/config.toml",
         "repo": "configs/macos/tealdeer.toml"
       },
       {

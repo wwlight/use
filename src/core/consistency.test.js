@@ -107,6 +107,12 @@ describe('cross-language consistency', () => {
     assert.deepEqual(found, expected, 'github-accel.zsh prefixes');
   });
 
+  it('install scripts clone the manifest repo URL', () => {
+    const repo = loadManifest('common').repo;
+    assert.equal(read('install.sh').includes(`REPO="${repo}"`), true);
+    assert.equal(read('install.ps1').includes(`$Repo = '${repo}'`), true);
+  });
+
   it('scoop backup lite names match windows manifest scoopLiteApps', () => {
     const win = loadManifest('windows');
     const lite = JSON.parse(read(win.scoopBackupLite));

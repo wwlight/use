@@ -237,43 +237,18 @@ function repairHook() {
     );
   }
 }
+async function loadLib(name) {
+  const candidate = path.join(here, 'lib', name);
+  if (!fs.existsSync(candidate)) {
+    throw new Error(`${name} not found next to mirror/cli.js (re-run use pm)`);
+  }
+  return import(pathToFileURL(candidate).href);
+}
 async function loadMenuModule() {
-  const candidates = [path.join(here, 'lib', 'menu-select.js')];
-  let dir = here;
-  for (;;) {
-    if (fs.existsSync(path.join(dir, 'manifests', 'common.json'))) {
-      candidates.push(path.join(dir, 'src', 'lib', 'menu-select.js'));
-      break;
-    }
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      return import(pathToFileURL(candidate).href);
-    }
-  }
-  throw new Error('menu-select.js not found next to mirror/cli.js (re-run use pm / sync)');
+  return loadLib('menu-select.js');
 }
 async function loadUrlModule() {
-  const candidates = [path.join(here, 'lib', 'mirror-url.js')];
-  let dir = here;
-  for (;;) {
-    if (fs.existsSync(path.join(dir, 'manifests', 'common.json'))) {
-      candidates.push(path.join(dir, 'src', 'lib', 'mirror-url.js'));
-      break;
-    }
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      return import(pathToFileURL(candidate).href);
-    }
-  }
-  throw new Error('mirror-url.js not found next to mirror/cli.js (re-run use pm / sync)');
+  return loadLib('mirror-url.js');
 }
 async function runMenuCli(args) {
   const message = args[0];

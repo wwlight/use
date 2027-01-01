@@ -21,6 +21,12 @@
   },
   "sync": {
     "toRepo": [
+      {
+        "local": "~/.bashrc",
+        "repo": "configs/common/.bashrc",
+        "restoreOnly": true,
+        "backup": true
+      },
       { "local": "~/.zsh/.zshrc_core", "repo": "configs/common/.zshrc_core" },
       { "local": "~/.zsh/functions/aliases.zsh", "repo": "configs/common/aliases.zsh" },
       {
@@ -28,7 +34,11 @@
         "repo": "configs/common/github-accel.zsh",
         "restoreOnly": true
       },
-      { "local": "~/.config/starship/starship.toml", "repo": "configs/common/starship.toml" },
+      {
+        "local": "~/.config/starship/config.toml",
+        "repo": "configs/common/starship.toml",
+        "replaces": ["~/.config/starship/starship.toml"]
+      },
       {
         "local": "~/.config/opencode",
         "repo": "configs/common/opencode",
@@ -79,7 +89,7 @@
       },
       {
         "local": "~/.config/mise/config.toml",
-        "repo": "configs/common/mise.config.toml",
+        "repo": "configs/common/mise.toml",
         "backup": true,
         "lite": false
       }

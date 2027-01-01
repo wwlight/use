@@ -1,3 +1,3 @@
 if [ -t 1 ]; then
-	exec zsh
+	exec zsh -l
 fi

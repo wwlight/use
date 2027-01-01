@@ -307,11 +307,12 @@ test('directory restore stops when its backup fails', async () => {
   const repoDir = path.join(projectRoot(), repoRel);
   try {
     const home = path.join(root, 'home');
-    const localFile = path.join(home, '.config', 'opencode');
-    fs.mkdirSync(path.dirname(localFile), { recursive: true });
-    fs.writeFileSync(localFile, 'local-file\n');
+    const localDir = path.join(home, '.config', 'opencode');
+    fs.mkdirSync(localDir, { recursive: true });
+    fs.writeFileSync(path.join(localDir, 'opencode.jsonc'), 'local\n');
     fs.mkdirSync(repoDir, { recursive: true });
     fs.writeFileSync(path.join(repoDir, 'opencode.jsonc'), 'from-repo\n');
+    fs.writeFileSync(path.join(home, '.backup'), 'not-a-dir\n');
     process.env.HOME = home;
     process.env.USERPROFILE = home;
     await assert.rejects(() =>
@@ -330,7 +331,7 @@ test('directory restore stops when its backup fails', async () => {
         ],
       }),
     );
-    assert.equal(fs.readFileSync(localFile, 'utf8'), 'local-file\n');
+    assert.equal(fs.readFileSync(path.join(localDir, 'opencode.jsonc'), 'utf8'), 'local\n');
   } finally {
     if (prevHome === undefined) delete process.env.HOME;
     else process.env.HOME = prevHome;
@@ -431,6 +432,56 @@ test('backup succeeds when the local source is missing', async () => {
     });
 
     assert.equal(fs.existsSync(repoFile), false);
+  } finally {
+    if (prevHome === undefined) delete process.env.HOME;
+    else process.env.HOME = prevHome;
+    if (prevUserProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = prevUserProfile;
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(path.dirname(path.dirname(repoFile)), { recursive: true, force: true });
+  }
+});
+
+test('restore backs up and removes replaced local files', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vpr-sync-replaces-'));
+  const prevHome = process.env.HOME;
+  const prevUserProfile = process.env.USERPROFILE;
+  const repoRel = path.join(
+    '.tmp-vpr-sync-test',
+    `replaces-${process.pid}`,
+    'configs',
+    'starship.toml',
+  );
+  const repoFile = path.join(projectRoot(), repoRel);
+  try {
+    const home = path.join(root, 'home');
+    const oldFile = path.join(home, '.config', 'starship', 'starship.toml');
+    const newFile = path.join(home, '.config', 'starship', 'config.toml');
+    fs.mkdirSync(path.dirname(oldFile), { recursive: true });
+    fs.mkdirSync(path.dirname(repoFile), { recursive: true });
+    process.env.HOME = home;
+    process.env.USERPROFILE = home;
+    fs.writeFileSync(oldFile, 'old\n');
+    fs.writeFileSync(repoFile, 'new\n');
+
+    await runConfigSync({
+      platform: 'macos',
+      direction: '2',
+      fromDispatch: true,
+      items: [
+        {
+          local: '~/.config/starship/config.toml',
+          repo: repoRel,
+          backup: false,
+          replaces: ['~/.config/starship/starship.toml'],
+        },
+      ],
+    });
+
+    assert.equal(fs.readFileSync(newFile, 'utf8'), 'new\n');
+    assert.equal(fs.existsSync(oldFile), false);
+    const backups = fs.readdirSync(path.join(home, '.backup'));
+    assert.ok(backups.some((name) => name.startsWith('starship.toml.bak.')));
   } finally {
     if (prevHome === undefined) delete process.env.HOME;
     else process.env.HOME = prevHome;

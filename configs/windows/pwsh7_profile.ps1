@@ -2,7 +2,7 @@
 
 # Starship
 Invoke-Expression (&starship init powershell)
-$ENV:STARSHIP_CONFIG = "$HOME\\.config\\starship\\starship.toml"
+$ENV:STARSHIP_CONFIG = "$HOME\\.config\\starship\\config.toml"
 
 # Vite+ env
 if (Test-Path "$HOME/.vite-plus/env.ps1") {

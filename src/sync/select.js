@@ -2,7 +2,6 @@
  * Terminal multi-select using only Node built-ins, modeled after @clack/core.
  */
 import { execSync } from 'node:child_process';
-import fs from 'node:fs';
 import readline from 'node:readline';
 import { menuChoicePageSize, menuWindow, terminalColumns } from '../lib/menu-viewport.js';
 import { truncateWidth } from '../lib/string-width.js';
@@ -32,11 +31,6 @@ function parseItems(rawLines) {
       line,
     };
   });
-}
-function writeResult(lines, outPath) {
-  const content = `${lines.join('\n')}\n`;
-  if (outPath) fs.writeFileSync(outPath, content);
-  else process.stdout.write(content);
 }
 function columns(output) {
   if (output.columns && output.columns > 0) return output.columns;
@@ -257,12 +251,9 @@ function createMultiselect({ message, choices, input, output }) {
     render();
   });
 }
-export async function runSyncSelectPrompt({ direction, rawLines, outPath }) {
+export async function runSyncSelectPrompt({ direction, rawLines }) {
   const items = parseItems(rawLines);
-  if (items.length === 0) {
-    writeResult(rawLines, outPath);
-    return rawLines;
-  }
+  if (items.length === 0) return rawLines;
   const term = openTerminal({ allowWindowsConsole: true });
   const defaultLines = items.filter((item) => item.selected).map((item) => item.line);
   if (!term) {
@@ -271,7 +262,6 @@ export async function runSyncSelectPrompt({ direction, rawLines, outPath }) {
         'Could not open an interactive terminal; use SYNC_SELECT_ALL=1 to sync the default selection',
       );
     }
-    writeResult(defaultLines, outPath);
     return defaultLines;
   }
   const title =
@@ -290,14 +280,11 @@ export async function runSyncSelectPrompt({ direction, rawLines, outPath }) {
       input: term.input,
       output: term.output,
     });
-    const lines = picked.map((c) => c.line);
-    writeResult(lines, outPath);
-    return lines;
+    return picked.map((c) => c.line);
   } catch (err) {
     if (process.env.SYNC_INTERACTIVE === '1') {
       throw err;
     }
-    writeResult(defaultLines, outPath);
     return defaultLines;
   } finally {
     term.close();

@@ -1,0 +1,12 @@
+---
+description: Create a Cursor canvas only when the user explicitly asks for one. Always apply.
+alwaysApply: true
+---
+
+# Canvas
+
+默认把结论写在对话里。审查、对照、架构分析、测试盘点都不要另开 `.canvas.tsx`。
+
+只有用户明确要求 canvas、看板、可视化页，或点名要一份可单独打开的对照页时，才创建或改 canvas。
+
+已有 canvas 不要为了跟进一次普通需求再新建一份。

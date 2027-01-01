@@ -1,8 +1,8 @@
 # tealdeer (tldr) config
 
 [directories]
-cache_dir = "D:\\SoftwareApps\\Scoop\\persist\\tealdeer\\cache"
-custom_pages_dir = "D:\\SoftwareApps\\Scoop\\persist\\tealdeer\\custom-pages"
+cache_dir = "cache"
+custom_pages_dir = "custom-pages"
 
 [updates]
 archive_source = "https://github.com/tldr-pages/tldr/releases/latest/download/"

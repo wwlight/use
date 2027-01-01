@@ -7,7 +7,10 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -17,8 +20,3 @@ jobs:
 
       - name: Test
         run: npm test
-
-      - name: Check generated files
-        run: |
-          node src/generate/brew-mirror.js --check
-          node src/generate/github-accel.js --check

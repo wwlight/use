@@ -1,11 +1,18 @@
 import { detectPlatform } from '../core/platform.js';
+import { loadManifest } from '../core/manifest.js';
+
+function pmChoiceIds(windows) {
+  if (windows) {
+    const ids = (loadManifest('common').githubAccel?.mirrors ?? []).map((item) => item.id);
+    return [...ids, 'official'].join('|');
+  }
+  return Object.keys(loadManifest('macos').brewMirrors ?? {}).join('|');
+}
 
 export function printHelp() {
   const platform = detectPlatform();
   const windows = platform === 'windows';
-  const pmUsage = windows
-    ? 'use pm [-- ghproxy|ghproxy-net|official]'
-    : 'use pm [-- ustc|tuna|official]';
+  const pmUsage = `use pm [-- ${pmChoiceIds(windows)}]`;
   const pmDesc = windows ? '安装 Scoop 并选择镜像' : '安装 Homebrew 并选择镜像';
   const windowsUsage = windows
     ? `
@@ -29,6 +36,7 @@ use — 管理个人开发环境
   use setup
   use sync [backup|restore] [--dry-run]
   use zsh-plugin [--update|--no-update]
+  use zsh-tools
   use skills
   use git-setup
   use generate [all|github-accel|brew-mirror]
@@ -44,6 +52,7 @@ use — 管理个人开发环境
   setup                从仓库恢复完整软件清单
   sync                 同步配置；先打印计划。backup 写入仓库，restore 写回本机
   zsh-plugin           安装或更新 zsh 插件
+  zsh-tools            重置 zsh 工具初始化缓存
   skills               按锁文件清理全局 skill
   git-setup            写入全局 Git 配置
   generate             重新生成清单派生文件

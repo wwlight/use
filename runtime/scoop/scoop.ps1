@@ -188,7 +188,7 @@ function Test-ScoopHasManagedServices {
 function _scoop_manage_services {
   $p = _scoop_services_helper
   if (-not (Test-Path $p)) {
-    $host.ui.WriteErrorLine("scoop: services helper not found at $p (re-run use pm / sync)")
+    $host.ui.WriteErrorLine("scoop: services helper not found at $p (re-run use pm)")
     $global:LASTEXITCODE = 1
     return
   }
@@ -199,7 +199,7 @@ function _scoop_prepare_uninstall {
   $p = _scoop_services_helper
   if ($args.Count -eq 0) { return }
   if (-not (Test-Path $p)) {
-    $host.ui.WriteErrorLine("scoop: services helper not found at $p (re-run use pm / sync); refusing uninstall without service cleanup")
+    $host.ui.WriteErrorLine("scoop: services helper not found at $p (re-run use pm); refusing uninstall without service cleanup")
     $global:LASTEXITCODE = 1
     return
   }

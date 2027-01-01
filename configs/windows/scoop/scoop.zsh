@@ -227,7 +227,7 @@ _scoop_manage_services() {
   local p
   p="$(_scoop_services_helper)"
   [[ -f "$p" ]] || {
-    echo "scoop: services helper not found at $p (re-run use pm / sync)" >&2
+    echo "scoop: services helper not found at $p (re-run use pm)" >&2
     return 1
   }
   _scoop_ps "$p" "$@"
@@ -238,7 +238,7 @@ _scoop_prepare_uninstall() {
   p="$(_scoop_services_helper)"
   (( $# )) || return 0
   if [[ ! -f "$p" ]]; then
-    echo "scoop: services helper not found at $p (re-run use pm / sync); refusing uninstall without service cleanup" >&2
+    echo "scoop: services helper not found at $p (re-run use pm); refusing uninstall without service cleanup" >&2
     return 1
   fi
   _scoop_ps "$p" -PrepareUninstall "$@"

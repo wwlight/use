@@ -75,6 +75,7 @@ export function readSyncItems(platform, direction, profile, options = {}) {
         defaultSelected: normalized.defaultSelected !== false,
         directory: normalized.directory === true,
         exclude: Array.isArray(normalized.exclude) ? normalized.exclude.map(String) : [],
+        replaces: Array.isArray(normalized.replaces) ? normalized.replaces.map(String) : [],
         scopeIndex,
         rawLine: toPairLine(normalized),
       });

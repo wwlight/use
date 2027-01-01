@@ -75,6 +75,19 @@ function itemDiffers(source, destination, item) {
   if (item.directory) return directoriesDiffer(source, destination, item.exclude);
   return filesDiffer(source, destination, item.encoding);
 }
+function existingReplaceFiles(item, platform) {
+  const current = expandItemLocal(item.local, platform);
+  return (item.replaces ?? [])
+    .map((local) => expandItemLocal(local, platform))
+    .filter((abs) => {
+      if (abs === current) return false;
+      try {
+        return fs.statSync(abs).isFile();
+      } catch {
+        return false;
+      }
+    });
+}
 function planItem(item, opts, root, home) {
   const localAbs = expandItemLocal(item.local, opts.platform);
   const repoAbs = path.join(root, item.repo);
@@ -124,9 +137,17 @@ export async function runConfigSync(opts) {
     );
   }
   const plans = items.map((item) => planItem(item, opts, root, home));
-  const changed = plans.filter((plan) => plan.action !== 'keep');
+  const staleLists = items.map((item) =>
+    opts.direction === '2' ? existingReplaceFiles(item, opts.platform) : [],
+  );
+  const changed = plans.filter((plan, i) => plan.action !== 'keep' || staleLists[i].length > 0);
   if (opts.showPlan !== false) {
-    for (const plan of changed) note(plan.line);
+    for (let i = 0; i < items.length; i++) {
+      if (plans[i].action !== 'keep') note(plans[i].line);
+      for (const abs of staleLists[i]) {
+        note(`Would remove ${formatLocalDisplay(abs, home)}; backup first`);
+      }
+    }
     const unchanged = plans.length - changed.length;
     note(`${unchanged} unchanged, ${changed.length} to change`);
   }
@@ -138,7 +159,8 @@ export async function runConfigSync(opts) {
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const plan = plans[i];
-    if (plan.action === 'keep') continue;
+    const stale = staleLists[i];
+    if (plan.action === 'keep' && stale.length === 0) continue;
     const localAbs = expandItemLocal(item.local, opts.platform);
     const repoAbs = path.join(root, item.repo);
     const localDisp = formatLocalDisplay(localAbs, home);
@@ -154,18 +176,25 @@ export async function runConfigSync(opts) {
       else await copyFileDataOnly(localAbs, repoAbs);
       success(`Backed up ${localDisp} (repository copy missing)`);
       wrote += 1;
-      continue;
+    } else if (plan.action === 'restore') {
+      if (existsAs(localAbs, item.directory)) {
+        const bakName = item.directory
+          ? await backupDirectory(localAbs, backupRoot, item.exclude)
+          : await backupFile(localAbs, backupRoot);
+        if (bakName) note(`Backed up ~/.backup/${bakName}`);
+      }
+      if (item.directory) await syncDirectory(repoAbs, localAbs, { exclude: item.exclude });
+      else await copyFileDataOnly(repoAbs, localAbs, { encoding: item.encoding });
+      success(`Restored ${localDisp}`);
+      wrote += 1;
     }
-    if (existsAs(localAbs, item.directory)) {
-      const bakName = item.directory
-        ? await backupDirectory(localAbs, backupRoot, item.exclude)
-        : await backupFile(localAbs, backupRoot);
-      if (bakName) note(`Backed up ~/.backup/${bakName}`);
+    for (const abs of stale) {
+      const bakName = await backupFile(abs, backupRoot);
+      if (!bakName) continue;
+      note(`Backed up ~/.backup/${bakName}`);
+      fs.unlinkSync(abs);
+      success(`Removed ${formatLocalDisplay(abs, home)}`);
     }
-    if (item.directory) await syncDirectory(repoAbs, localAbs, { exclude: item.exclude });
-    else await copyFileDataOnly(repoAbs, localAbs, { encoding: item.encoding });
-    success(`Restored ${localDisp}`);
-    wrote += 1;
   }
   success(
     opts.direction === '1'
