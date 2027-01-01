@@ -14,7 +14,6 @@ import { formatAlignedChoices, runMenuSelect } from '../lib/menu-select.js';
 import { canOpenTerminal } from '../lib/tty-term.js';
 import { restoreBrewPackages } from '../pm/brew/index.js';
 import { restoreScoopPackages } from '../pm/scoop/import.js';
-import { runGitSetupCommand } from './git-setup.js';
 import { runZshInstallCommand } from './windows-extras.js';
 import { runZshPluginCommand } from './zsh-plugin.js';
 import { runConfigSync } from '../sync/engine.js';
@@ -93,7 +92,6 @@ export async function runInitCommand(platform, args) {
   await runZshPluginCommand([], { update: false, header: false });
   step('Syncing configuration...');
   await runConfigSync({ platform, direction: '2', fromDispatch: true, profile, showPlan: false });
-  await runGitSetupCommand([]);
   // One-click install prints its own finale; standalone init keeps this line.
   if (process.env.USE_INSTALLER !== '1') {
     process.stderr.write('\n');

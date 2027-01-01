@@ -2,7 +2,6 @@ import { error, handleFatalError } from './core/log.js';
 import { detectPlatform, markCliInteractive, requirePlatform } from './core/platform.js';
 import { stripDashArgs } from './core/args.js';
 import { runBackupCommand } from './commands/backup.js';
-import { runGitSetupCommand } from './commands/git-setup.js';
 import { runInitCommand } from './commands/init.js';
 import { runSetupCommand } from './commands/setup.js';
 import { runSyncCommand } from './commands/sync.js';
@@ -52,10 +51,6 @@ const COMMANDS = {
   },
   skills: { platforms: ['macos', 'windows'], run: (_platform, args) => runSkillsCommand(args) },
   generate: { platforms: ['macos', 'windows'], run: (_platform, args) => runGenerateCommand(args) },
-  'git-setup': {
-    platforms: ['macos', 'windows'],
-    run: (_platform, args) => runGitSetupCommand(args),
-  },
   zsh: { platforms: ['windows'], run: (_platform, args) => runZshInstallCommand(args) },
   'git-extras': { platforms: ['windows'], run: (_platform, args) => runGitExtrasCommand(args) },
   clink: { platforms: ['windows'], run: (_platform, args) => runClinkCommand(args) },

@@ -38,7 +38,6 @@ use — 管理个人开发环境
   use zsh-plugin [--update|--no-update]
   use zsh-tools
   use skills
-  use git-setup
   use generate [all|github-accel|brew-mirror]
   use repo-update [dir]
   use register
@@ -47,14 +46,13 @@ use — 管理个人开发环境
 
 命令：
   pm                   ${pmDesc}
-  init                 安装软件、插件、配置和 Git
+  init                 安装软件、插件和配置
   backup               备份已装软件到仓库
   setup                从仓库恢复完整软件清单
   sync                 同步配置
   zsh-plugin           安装或更新 zsh 插件
   zsh-tools            重置 zsh 工具初始化缓存
   skills               按锁文件清理全局 skill
-  git-setup            写入全局 Git 配置
   generate             重新生成清单派生文件
   repo-update          将干净检出重置为 origin/main
   register             把 use 注册到 PATH，并绑到当前检出

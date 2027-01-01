@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 780 756" role="img" aria-label="Use — init 初始化流程">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 780 660" role="img" aria-label="Use — init 初始化流程">
   <title>Use — init 初始化流程</title>
   <style>
     <![CDATA[/* ==========================================================
@@ -753,15 +753,6 @@
         <mpath href="#vp20" />
       </animateMotion>
     </circle>
-    <!-- R5→R6 无描述: gap=40 -->
-    <path id="vp21" d="M 400 598 L 400 638" class="a-emphasis" stroke-width="1.2"
-          marker-end="url(#arrowhead-emphasis)" />
-    <circle r="3" class="dot-emphasis">
-      <animateMotion dur="1.5s" repeatCount="indefinite">
-        <mpath href="#vp21" />
-      </animateMotion>
-    </circle>
-
     <!-- Components -->
     <rect x="320" y="30" width="160" height="56" rx="6" class="c-mask" />
     <rect x="320" y="30" width="160" height="56" rx="6" class="c-frontend" stroke-width="1.5" />
@@ -838,12 +829,7 @@
 
     <rect x="320" y="542" width="160" height="56" rx="6" class="c-mask" />
     <rect x="320" y="542" width="160" height="56" rx="6" class="c-frontend" stroke-width="1.5" />
-    <text x="400" y="566" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">git-setup</text>
-    <text x="400" y="582" class="t-muted" font-size="9" text-anchor="middle">git 全局配置</text>
-
-    <rect x="320" y="638" width="160" height="56" rx="6" class="c-mask" />
-    <rect x="320" y="638" width="160" height="56" rx="6" class="c-frontend" stroke-width="1.5" />
-    <text x="400" y="670" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">完成</text>
+    <text x="400" y="574" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">完成</text>
 
     <!-- Connection labels -->
     <rect x="183" y="38" width="34" height="14" rx="3" class="c-mask" />

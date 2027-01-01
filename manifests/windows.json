@@ -53,6 +53,7 @@
   "sync": {
     "toRepo": [
       { "local": "~/.zshrc", "repo": "configs/windows/.zshrc", "backupDir": "zsh" },
+      { "local": "~/.gitconfig", "repo": "configs/windows/.gitconfig", "backupDir": "git" },
       {
         "local": "~/.zsh/functions/_eza",
         "repo": "configs/common/_eza",

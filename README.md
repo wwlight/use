@@ -59,7 +59,6 @@ use sync recover                  # 从 ~/.backup 选一个文件写回本机
 use zsh-plugin                    # 安装/更新 zsh 插件
 use zsh-tools                     # 重置 zsh 工具初始化缓存
 use skills                        # 删除锁外的全局 skill，再执行 skills update -g
-use git-setup                     # Git 全局配置
 ```
 
 ### 其他命令
@@ -119,7 +118,7 @@ Get-ChildItem runtime,configs -Recurse -Include *.ps1,*.psm1 | Unblock-File
 │       └── bootstrap/            # 安装阶段（不进 src、不部署）
 ├── src/                          # Node CLI（可移植业务逻辑，仅 JS）
 │   ├── cli.js
-│   ├── commands/                 # init / backup / setup / sync / generate / git-setup / zsh-plugin / zsh-tools / skills / windows-extras
+│   ├── commands/                 # init / backup / setup / sync / generate / zsh-plugin / zsh-tools / skills / windows-extras
 │   ├── core/                     # manifest / paths / platform / args / usage / log / git / spinner / dirs / exec / copy / runtime-lib / runtime-deploy
 │   ├── generate/                 # brew-mirror / github-accel
 │   ├── lib/                      # ↑↓ 菜单等共享库：CLI 静态 import，同时作为载荷部署到 brew/scoop lib（部署清单见 core/runtime-lib.js）
@@ -157,6 +156,7 @@ brew mirror official              # 恢复官方源
 ```text
 configs/macos/
 ├── .bash_profile                 # 登录 bash 进入 zsh（只恢复）
+├── .gitconfig                    # Git 全局配置
 ├── .zshenv                       # 关闭 Terminal.app 的 ~/.zsh_sessions（只恢复）
 ├── .zshrc                        # zsh 平台配置
 ├── brew/
@@ -208,6 +208,7 @@ use clink                         # 安装 clink 插件（cmd 扩展）
 
 ```text
 configs/windows/
+├── .gitconfig                    # Git 全局配置
 ├── .zshrc                        # zsh 平台配置
 ├── aliases.zsh                   # windows 专属别名
 ├── pwsh5_profile.ps1             # Windows PowerShell 5 profile

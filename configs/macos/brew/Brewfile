@@ -24,6 +24,8 @@ brew "gh"
 brew "git"
 # Small git utilities
 brew "git-extras"
+# Git extension for versioning large files
+brew "git-lfs"
 # Common error values for all GnuPG components
 brew "libgpg-error"
 # Polyglot runtime manager (asdf rust clone)

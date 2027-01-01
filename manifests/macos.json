@@ -10,6 +10,7 @@
     { "type": "brew", "name": "eza" },
     { "type": "brew", "name": "fzf" },
     { "type": "brew", "name": "git" },
+    { "type": "brew", "name": "git-lfs" },
     { "type": "brew", "name": "starship" },
     { "type": "brew", "name": "tealdeer" },
     { "type": "brew", "name": "zoxide" },
@@ -40,6 +41,7 @@
   "sync": {
     "toRepo": [
       { "local": "~/.zshrc", "repo": "configs/macos/.zshrc", "backupDir": "zsh" },
+      { "local": "~/.gitconfig", "repo": "configs/macos/.gitconfig", "backupDir": "git" },
       {
         "local": "~/.zshenv",
         "repo": "configs/macos/.zshenv",

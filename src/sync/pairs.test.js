@@ -90,6 +90,7 @@ test('runtime pm helpers are not part of config sync', () => {
     false,
   );
   assert.ok(mac.some((line) => line.includes('.zshrc')));
+  assert.ok(mac.some((line) => line.includes('.gitconfig')));
   const win = readSyncPairLines('windows', '2');
   assert.equal(
     win.some((line) => line.includes('runtime/scoop/')),
@@ -100,6 +101,7 @@ test('runtime pm helpers are not part of config sync', () => {
     false,
   );
   assert.ok(win.some((line) => line.includes('.zshrc')));
+  assert.ok(win.some((line) => line.includes('.gitconfig')));
   assert.ok(win.some((line) => line.includes('persist/tealdeer/config.toml')));
   assert.equal(
     win.some((line) => line.includes('apps/tealdeer/current/config.toml')),

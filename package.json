@@ -18,7 +18,6 @@
     "zsh": "node ./src/cli.js zsh",
     "zsh-plugin": "node ./src/cli.js zsh-plugin",
     "zsh-tools": "node ./src/cli.js zsh-tools",
-    "git-setup": "node ./src/cli.js git-setup",
     "git-extras": "node ./src/cli.js git-extras",
     "clink": "node ./src/cli.js clink",
     "generate": "node ./src/cli.js generate",

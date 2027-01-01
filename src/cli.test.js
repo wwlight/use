@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { projectRoot } from './core/paths.js';
+import { formatLocalDisplay, projectRoot } from './core/paths.js';
 import { staleRestoreLocals } from './commands/doctor.js';
 
 const root = projectRoot();
@@ -115,7 +115,7 @@ describe('use cli', () => {
       ],
       dir,
     );
-    assert.deepEqual(stale, [local]);
+    assert.deepEqual(stale, [formatLocalDisplay(local)]);
     fs.writeFileSync(local, 'repo\n');
     assert.deepEqual(
       staleRestoreLocals([{ local, repo: 'zshrc', directory: false, defaultSelected: true }], dir),

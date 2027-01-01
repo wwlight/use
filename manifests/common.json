@@ -12,13 +12,6 @@
     "lite": { "label": "Lite" },
     "full": { "label": "Full" }
   },
-  "git": {
-    "credentialHelper": "",
-    "defaultBranch": "main",
-    "ignorecase": false,
-    "pullRebase": true,
-    "safeDirectory": "*"
-  },
   "sync": {
     "toRepo": [
       {

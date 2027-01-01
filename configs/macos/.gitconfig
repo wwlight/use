@@ -1,0 +1,23 @@
+[core]
+	ignorecase = false
+	quotepath = false
+[credential]
+	helper = osxkeychain
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	process = git-lfs filter-process
+	required = true
+	smudge = git-lfs smudge -- %f
+[http]
+	sslBackend = openssl
+[i18n]
+	commitEncoding = utf-8
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
+[safe]
+	directory = *
+[user]
+	email = wwlight8@gmail.com
+	name = wwlight
