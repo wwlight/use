@@ -1,0 +1,21 @@
+# Clash Party YAML 覆写
+# 作用：把本机/局域网地址排除出代理，防止 localhost 被解析成伪 IP 后走代理
+# 挂载方式：订阅管理 → Ghelper 编辑信息 → 覆写 → 选择本文件
+
+# 1. DNS 层：localhost 及 .local/.lan 域名不返回伪 IP
+dns:
+  fake-ip-filter:
+    - localhost
+    - "*.local"
+    - "*.lan"
+
+# 2. 规则层：本机域名与回环地址强制直连（+rules 前置插入，优先于订阅规则）
+# OpenCode 免费额度按出口 IP 计量，走共享代理节点会显示额度用完
++rules:
+  - DOMAIN-SUFFIX,opencode.ai,DIRECT
+  - DOMAIN-KEYWORD,localhost,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+
+# 3. hosts 映射兜底，确保 localhost 固定解析到本机
+hosts:
+  localhost: 127.0.0.1

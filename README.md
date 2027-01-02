@@ -348,6 +348,7 @@ configs/common/
 ├── aliases.zsh                   # 公共别名
 ├── github-accel.zsh              # GitHub 加速函数（生成，只恢复）
 ├── mihomo.yaml                   # Mihomo 配置
+├── mihomo-local-direct.yaml      # Clash Party 覆写（只记录，不同步）
 ├── opencode/                     # OpenCode 手写配置，同步清单里是这一条目录
 │   ├── opencode.jsonc            # AGENTS.md 不在这个目录里同步
 │   ├── agents/
