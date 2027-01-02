@@ -55,7 +55,7 @@
             "Source": "main"
         },
         {
-            "Name": "dbeaver",
+            "Name": "dbx",
             "Source": "extras"
         },
         {
@@ -117,6 +117,10 @@
         },
         {
             "Name": "motrix",
+            "Source": "extras"
+        },
+        {
+            "Name": "motty",
             "Source": "extras"
         },
         {

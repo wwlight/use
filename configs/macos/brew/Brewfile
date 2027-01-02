@@ -68,8 +68,8 @@ cask "android-platform-tools"
 cask "clash-party"
 # Command-line agent for Cursor
 cask "cursor-cli"
-# Universal database tool and SQL client
-cask "dbeaver-community"
+# Database management tool
+cask "dbx"
 # Fira Code patched with Nerd Fonts developer icons
 cask "font-fira-code-nerd-font"
 # Fira patched with Nerd Fonts developer icons
@@ -98,6 +98,8 @@ cask "localsend"
 cask "loop"
 # Open-source download manager
 cask "motrix"
+# SSH and SFTP client
+cask "motty"
 # Reverse proxy, secure introspectable tunnels to localhost
 cask "ngrok"
 # Knowledge base that works on top of a local folder of plain text Markdown files
